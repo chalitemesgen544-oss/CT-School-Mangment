@@ -1,1 +1,100 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT School Management System</title>
+<style>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f6fc;
+  color:#17345c;
+}
+header {
+  background:#0756a5;
+  color:white;
+  padding:25px;
+  text-align:center;
+}
+header h1 {margin:0}
+nav {
+  background:#fff;
+  padding:15px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+}
+nav button {
+  background:#0756a5;
+  color:white;
+  border:0;
+  padding:12px 16px;
+  border-radius:6px;
+}
+main {padding:20px}
+.card {
+  background:white;
+  padding:20px;
+  margin:12px 0;
+  border-radius:10px;
+  box-shadow:0 2px 8px #ccd5e0;
+}
+footer {
+  text-align:center;
+  padding:20px;
+  color:#64748b;
+}
+</style>
+</head>
+<body>
 
+<header>
+<h1>CT SCHOOL MANAGEMENT SYSTEM</h1>
+<p>School Administration and Education Management</p>
+</header>
+
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('students')">Students</button>
+<button onclick="showPage('teachers')">Teachers</button>
+<button onclick="showPage('attendance')">Attendance</button>
+<button onclick="showPage('results')">Results</button>
+<button onclick="showPage('library')">Library</button>
+<button onclick="showPage('store')">Store</button>
+<button onclick="showPage('departments')">Departments</button>
+</nav>
+
+<main id="content">
+<div class="card">
+<h2>Welcome to CT</h2>
+<p>School Management System</p>
+<p>Manage students, teachers, attendance and academic records.</p>
+</div>
+</main>
+
+<footer>
+<p>CT School Management System © 2026</p>
+</footer>
+
+<script>
+function showPage(page) {
+const pages = {
+home: "Welcome to CT School Management System",
+students: "Student Management",
+teachers: "Teacher Management",
+attendance: "Student Attendance",
+results: "Academic Results and Gradebook",
+library: "School Library Management",
+store: "School Store Management",
+departments: "Educational Departments"
+};
+document.getElementById("content").innerHTML =
+'<div class="card"><h2>'+pages[page]+'</h2><p>CT Management Module</p></div>';
+}
+</script>
+
+</body>
+</html>
