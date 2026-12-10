@@ -1,1 +1,98 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Login</title>
+<style>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#eaf2fb;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+.login-box {
+  background:white;
+  padding:30px;
+  width:90%;
+  max-width:400px;
+  border-radius:15px;
+  box-shadow:0 5px 20px #b8cce0;
+  text-align:center;
+}
+.logo {
+  background:#0756a5;
+  color:white;
+  width:65px;
+  height:65px;
+  border-radius:50%;
+  margin:auto;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:25px;
+  font-weight:bold;
+}
+h2 {color:#0756a5}
+input, select {
+  width:100%;
+  padding:13px;
+  margin:10px 0;
+  border:1px solid #ccd5e0;
+  border-radius:7px;
+}
+button {
+  width:100%;
+  padding:13px;
+  background:#0756a5;
+  color:white;
+  border:0;
+  border-radius:7px;
+  font-size:16px;
+}
+#message {color:#c62828}
+</style>
+</head>
+<body>
 
+<div class="login-box">
+  <div class="logo">CT</div>
+  <h2>CT SCHOOL MANAGEMENT</h2>
+  <p>Welcome! Please Login</p>
+
+  <form onsubmit="login(event)">
+    <select id="role" required>
+      <option value="">Select Your Role</option>
+      <option>Admin</option>
+      <option>Director</option>
+      <option>Teacher</option>
+      <option>Librarian</option>
+      <option>Accountant</option>
+    </select>
+
+    <input type="text" id="username"
+    placeholder="Username" required>
+
+    <input type="password" id="password"
+    placeholder="Password" required>
+
+    <button type="submit">LOGIN</button>
+  </form>
+
+  <p id="message"></p>
+</div>
+
+<script>
+function login(event) {
+  event.preventDefault();
+  document.getElementById("message").textContent =
+  "Login system is awaiting secure authentication setup.";
+}
+</script>
+
+</body>
+</html>
