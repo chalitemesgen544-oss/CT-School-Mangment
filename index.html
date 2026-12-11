@@ -5,41 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CT School Management System</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f0f5ff;
-  text-align: center;
-  margin: 0;
-}
-header {
-  background: #0756a5;
-  color: white;
-  padding: 25px;
-}
-main {
-  padding: 30px 15px;
-}
-button {
-  background: #0756a5;
-  color: white;
-  padding: 15px 35px;
-  border: none;
-  border-radius: 8px;
-  font-size: 18px;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#183153}
+header{background:#0755a5;color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:24px}
+header p{margin:8px 0 0}
+nav{background:#063c78;padding:12px;display:flex;flex-wrap:wrap;gap:10px}
+nav a{color:white;text-decoration:none;padding:9px}
+main{padding:18px}
+.welcome{background:white;padding:20px;border-radius:12px;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.card{background:white;padding:20px;border-radius:12px;text-align:center;border-bottom:4px solid #0874d1}
+.card h3{color:#0755a5}
+.card a{display:inline-block;background:#0755a5;color:white;padding:9px 13px;border-radius:6px;text-decoration:none}
+footer{text-align:center;padding:20px;color:#52677e}
 </style>
 </head>
 <body>
 <header>
-<h1>CT SCHOOL MANAGEMENT</h1>
-<p>School Administration System</p>
+<h1>CT SCHOOL MANAGEMENT SYSTEM</h1>
+<p>Quality Education Through Effective Management</p>
 </header>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="login.html">Login</a>
+</nav>
+
 <main>
-<h2>Welcome to CT</h2>
-<p>Manage Students, Teachers, Attendance and Results.</p>
-<a href="login.html">
-<button>LOGIN</button>
-</a>
+<section class="welcome">
+<h2>Welcome to CT School Management System</h2>
+<p>Integrated School Administration and Management Platform.</p>
+<p>Manage school activities in one place.</p>
+</section>
+
+<h2>Management Modules</h2>
+
+<section class="cards">
+<div class="card">
+<h3>Students</h3>
+<p>Student registration and records.</p>
+<a href="#">Open</a>
+</div>
+
+<div class="card">
+<h3>Teachers</h3>
+<p>Teacher information and management.</p>
+<a href="#">Open</a>
+</div>
+
+<div class="card">
+<h3>Attendance</h3>
+<p>Student and teacher attendance.</p>
+<a href="#">Open</a>
+</div>
+
+<div class="card">
+<h3>Academics</h3>
+<p>Subjects, classes and timetables.</p>
+<a href="#">Open</a>
+</div>
+
+<div class="card">
+<h3>Gradebook</h3>
+<p>Assessment and examination results.</p>
+<a href="#">Open</a>
+</div>
+
+<div class="card">
+<h3>Library</h3>
+<p>Books and library management.</p>
+<a href="#">Open</a>
+</div>
+
+<div class="card">
+<h3>Finance</h3>
+<p>School financial records.</p>
+<a href="#">Open</a>
+</div>
+
+<div class="card">
+<h3>Store</h3>
+<p>School materials and inventory.</p>
+<a href="#">Open</a>
+</div>
+
+<div class="card">
+<h3>Departments</h3>
+<p>Academic department management.</p>
+<a href="#">Open</a>
+</div>
+
+<div class="card">
+<h3>Director Dashboard</h3>
+<p>Overall school performance monitoring.</p>
+<a href="#">Open</a>
+</div>
+</section>
 </main>
+
+<footer>
+<p>CT School Management System</p>
+<p>© 2026 CT School</p>
+</footer>
 </body>
 </html>
