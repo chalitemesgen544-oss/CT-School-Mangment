@@ -61,7 +61,8 @@ let q=document.getElementById("search").value.toLowerCase();
 let list=students.filter(s=>(s.name+" "+s.id+" "+s.grade).toLowerCase().includes(q));
 document.getElementById("count").textContent="Total Students: "+students.length;
 document.getElementById("records").innerHTML=list.map(s=>
-`<tr><td>${s.id}</td><td>${s.name}</td><td>${s.gender}</td><td>${s.grade}</td><td>${s.phone}</td><td><button class="delete" onclick="removeStudent('${s.id}')">Delete</button></td></tr>`
+`<tr><td>${s.id}</td><td>${s.name}</td><td>${s.gender}</td><td>${s.grade}</td><td>${s.phone}</td><td><button onclick="editStudent('${s.id}')">Edit</button>
+<button class="delete" onclick="removeStudent('${s.id}')">Delete</button> </td></tr>`
 ).join("");
 }
 document.getElementById("studentForm").addEventListener("submit",function(e){
@@ -84,7 +85,22 @@ students=students.filter(s=>s.id!==id);
 localStorage.setItem("ct_students",JSON.stringify(students));
 showStudents();
 }}
+
+  function editStudent(id){
+let s=students.find(x=>x.id===id);
+if(!s)return;
+let name=prompt("Enter student full name:",s.name);
+if(name===null)return;
+let grade=prompt("Enter class:",s.grade);
+if(grade===null)return;
+let phone=prompt("Enter phone number:",s.phone);
+if(phone===null)return;
+s.name=name.trim();
+s.grade=grade.trim();
+s.phone=phone.trim();
+localStorage.setItem("ct_students",JSON.stringify(students));
 showStudents();
+  }showStudents();
 </script>
 </body>
 </html>
