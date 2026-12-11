@@ -100,10 +100,16 @@ document.getElementById("count").textContent="Total Students: "+students.length;
 </td>
 </tr>`
 ).join("");
-document.getElementById("studentForm").addEventListener("submit",function(e){
+ document.getElementById("studentForm").addEventListener("submit",function(e){
 e.preventDefault();
+
 let id=document.getElementById("sid").value.trim();
-if(students.some(s=>s.id===id)){alert("Student ID already exists");return;}
+
+if(students.some(s=>s.id===id)){
+alert("Student ID already exists");
+return;
+}
+
 students.push({
 id:id,
 name:document.getElementById("name").value.trim(),
@@ -114,11 +120,13 @@ dob:document.getElementById("dob").value,
 address:document.getElementById("address").value.trim(),
 familyPhone:document.getElementById("familyPhone").value.trim(),
 previousSchool:document.getElementById("previousSchool").value.trim(),
-  grade:document.getElementById("grade").value.trim(),
+grade:document.getElementById("grade").value.trim(),
 phone:document.getElementById("phone").value.trim()
 });
+
 localStorage.setItem("ct_students",JSON.stringify(students));
-this.reset();showStudents();
+this.reset();
+showStudents();
 });
 function removeStudent(id){
 if(confirm("Delete this student?")){
