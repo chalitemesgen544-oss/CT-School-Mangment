@@ -32,7 +32,13 @@ th{background:#0755a5;color:white}
 <form id="studentForm">
 <input id="sid" placeholder="Student ID" required>
 <input id="name" placeholder="Full Name" required>
-<select id="gender" required>
+<input id="father" placeholder="Father's Name">
+<input id="mother" placeholder="Mother's Name">
+<input id="dob" type="date" placeholder="Date of Birth">
+<input id="address" placeholder="Home Address">
+<input id="familyPhone" placeholder="Family Phone Number">
+<input id="previousSchool" placeholder="Previous School">
+  <select id="gender" required>
 <option value="">Gender</option>
 <option>Male</option><option>Female</option>
 </select>
@@ -47,7 +53,22 @@ th{background:#0755a5;color:white}
 <p id="count">Total Students: 0</p>
 <div class="table-wrap">
 <table>
-<thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Class</th><th>Phone</th><th>Action</th></tr></thead>
+ <thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Gender</th>
+<th>Father</th>
+<th>Mother</th>
+<th>Date of Birth</th>
+<th>Class</th>
+<th>Phone</th>
+<th>Address</th>
+<th>Family Phone</th>
+<th>Previous School</th>
+<th>Action</th>
+</tr>
+</thead>
 <tbody id="records"></tbody>
 </table>
 </div>
@@ -61,8 +82,23 @@ let q=document.getElementById("search").value.toLowerCase();
 let list=students.filter(s=>(s.name+" "+s.id+" "+s.grade).toLowerCase().includes(q));
 document.getElementById("count").textContent="Total Students: "+students.length;
 document.getElementById("records").innerHTML=list.map(s=>
-`<tr><td>${s.id}</td><td>${s.name}</td><td>${s.gender}</td><td>${s.grade}</td><td>${s.phone}</td><td><button onclick="editStudent('${s.id}')">Edit</button>
-<button class="delete" onclick="removeStudent('${s.id}')">Delete</button> </td></tr>`
+`<tr>
+<td>${s.id}</td>
+<td>${s.name}</td>
+<td>${s.gender}</td>
+<td>${s.grade}</td>
+<td>${s.phone}</td>
+<td>${s.father || ""}</td>
+<td>${s.mother || ""}</td>
+<td>${s.dob || ""}</td>
+<td>${s.address || ""}</td>
+<td>${s.familyPhone || ""}</td>
+<td>${s.previousSchool || ""}</td>
+<td>
+<button onclick="editStudent('${s.id}')">Edit</button>
+<button class="delete" onclick="removeStudent('${s.id}')">Delete</button>
+</td>
+</tr>` 
 ).join("");
 }
 document.getElementById("studentForm").addEventListener("submit",function(e){
@@ -73,7 +109,13 @@ students.push({
 id:id,
 name:document.getElementById("name").value.trim(),
 gender:document.getElementById("gender").value,
-grade:document.getElementById("grade").value.trim(),
+father:document.getElementById("father").value.trim(),
+mother:document.getElementById("mother").value.trim(),
+dob:document.getElementById("dob").value,
+address:document.getElementById("address").value.trim(),
+familyPhone:document.getElementById("familyPhone").value.trim(),
+previousSchool:document.getElementById("previousSchool").value.trim(),
+  grade:document.getElementById("grade").value.trim(),
 phone:document.getElementById("phone").value.trim()
 });
 localStorage.setItem("ct_students",JSON.stringify(students));
@@ -85,22 +127,55 @@ students=students.filter(s=>s.id!==id);
 localStorage.setItem("ct_students",JSON.stringify(students));
 showStudents();
 }}
-
   function editStudent(id){
 let s=students.find(x=>x.id===id);
 if(!s)return;
+
 let name=prompt("Enter student full name:",s.name);
 if(name===null)return;
+
+let gender=prompt("Enter gender:",s.gender);
+if(gender===null)return;
+
+let father=prompt("Enter father's name:",s.father||"");
+if(father===null)return;
+
+let mother=prompt("Enter mother's name:",s.mother||"");
+if(mother===null)return;
+
+let dob=prompt("Enter date of birth:",s.dob||"");
+if(dob===null)return;
+
 let grade=prompt("Enter class:",s.grade);
 if(grade===null)return;
+
 let phone=prompt("Enter phone number:",s.phone);
 if(phone===null)return;
+
+let address=prompt("Enter home address:",s.address||"");
+if(address===null)return;
+
+let familyPhone=prompt("Enter family phone:",s.familyPhone||"");
+if(familyPhone===null)return;
+
+let previousSchool=prompt("Enter previous school:",s.previousSchool||"");
+if(previousSchool===null)return;
+
 s.name=name.trim();
+s.gender=gender.trim();
+s.father=father.trim();
+s.mother=mother.trim();
+s.dob=dob;
 s.grade=grade.trim();
 s.phone=phone.trim();
+s.address=address.trim();
+s.familyPhone=familyPhone.trim();
+s.previousSchool=previousSchool.trim();
+
 localStorage.setItem("ct_students",JSON.stringify(students));
 showStudents();
-  }showStudents();
+}
+   showStudents();
 </script>
 </body>
 </html>
