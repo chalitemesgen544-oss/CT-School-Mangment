@@ -1,1 +1,90 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Student Management</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f1f5fb;color:#183153}
+header{background:#0755a5;color:white;padding:20px;text-align:center}
+main{padding:16px;max-width:1100px;margin:auto}
+.card{background:white;padding:16px;margin:12px 0;border-radius:10px}
+input,select,button{padding:11px;margin:5px;border:1px solid #ccc;border-radius:6px}
+input,select{max-width:100%}
+button{background:#0755a5;color:white;border:0;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:10px;border:1px solid #ddd;text-align:left}
+th{background:#0755a5;color:white}
+.table-wrap{overflow-x:auto}
+.delete{background:#c62828}
+</style>
+</head>
+<body>
+<header>
+<h1>CT SCHOOL MANAGEMENT SYSTEM</h1>
+<h2>Student Management</h2>
+</header>
+<main>
+<div class="card">
+<h3>Register New Student</h3>
+<form id="studentForm">
+<input id="sid" placeholder="Student ID" required>
+<input id="name" placeholder="Full Name" required>
+<select id="gender" required>
+<option value="">Gender</option>
+<option>Male</option><option>Female</option>
+</select>
+<input id="grade" placeholder="Grade / Class" required>
+<input id="phone" placeholder="Phone Number">
+<button type="submit">Save Student</button>
+</form>
+</div>
+<div class="card">
+<h3>Student Records</h3>
+<input id="search" placeholder="Search student..." oninput="showStudents()">
+<p id="count">Total Students: 0</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Class</th><th>Phone</th><th>Action</th></tr></thead>
+<tbody id="records"></tbody>
+</table>
+</div>
+</div>
+<a href="index.html">Back to Home</a>
+</main>
+<script>
+let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
+function showStudents(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=students.filter(s=>(s.name+" "+s.id+" "+s.grade).toLowerCase().includes(q));
+document.getElementById("count").textContent="Total Students: "+students.length;
+document.getElementById("records").innerHTML=list.map(s=>
+`<tr><td>${s.id}</td><td>${s.name}</td><td>${s.gender}</td><td>${s.grade}</td><td>${s.phone}</td><td><button class="delete" onclick="removeStudent('${s.id}')">Delete</button></td></tr>`
+).join("");
+}
+document.getElementById("studentForm").addEventListener("submit",function(e){
+e.preventDefault();
+let id=document.getElementById("sid").value.trim();
+if(students.some(s=>s.id===id)){alert("Student ID already exists");return;}
+students.push({
+id:id,
+name:document.getElementById("name").value.trim(),
+gender:document.getElementById("gender").value,
+grade:document.getElementById("grade").value.trim(),
+phone:document.getElementById("phone").value.trim()
+});
+localStorage.setItem("ct_students",JSON.stringify(students));
+this.reset();showStudents();
+});
+function removeStudent(id){
+if(confirm("Delete this student?")){
+students=students.filter(s=>s.id!==id);
+localStorage.setItem("ct_students",JSON.stringify(students));
+showStudents();
+}}
+showStudents();
+</script>
+</body>
+</html>
