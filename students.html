@@ -82,23 +82,7 @@ let q=document.getElementById("search").value.toLowerCase();
 let list=students.filter(s=>(s.name+" "+s.id+" "+s.grade).toLowerCase().includes(q));
 document.getElementById("count").textContent="Total Students: "+students.length;
 document.getElementById("records").innerHTML=list.map(s=>
-`<tr>
-<td>${s.id}</td>
-<td>${s.name}</td>
-<td>${s.gender}</td>
-<td>${s.grade}</td>
-<td>${s.phone}</td>
-<td>${s.father || ""}</td>
-<td>${s.mother || ""}</td>
-<td>${s.dob || ""}</td>
-<td>${s.address || ""}</td>
-<td>${s.familyPhone || ""}</td>
-<td>${s.previousSchool || ""}</td>
-<td>
-<button onclick="editStudent('${s.id}')">Edit</button>
-<button class="delete" onclick="removeStudent('${s.id}')">Delete</button>
-</td>
-</tr>` 
+ `DIL0`
 ).join("");
 }
 document.getElementById("studentForm").addEventListener("submit",function(e){
