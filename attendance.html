@@ -92,7 +92,10 @@ document.getElementById("records").innerHTML=list.map(a=>
 <td>${a.class}</td>
 <td>${a.date}</td>
 <td>${a.status}</td>
-<td><button class="delete" onclick="removeRecord('${a.key}')">Delete</button></td>
+<td>
+<button onclick="editRecord('${a.key}')">Edit</button>
+<button class="delete" onclick="removeRecord('${a.key}')">Delete</button>
+</td>
 </tr>`
 ).join("");
 }
