@@ -75,32 +75,37 @@ th{background:#0755a5;color:white}
 </div>
 <a href="index.html">Back to Home</a>
 </main>
-<script>
+ <script>
 let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
+
 function showStudents(){
 let q=document.getElementById("search").value.toLowerCase();
 let list=students.filter(s=>(s.name+" "+s.id+" "+s.grade).toLowerCase().includes(q));
+
 document.getElementById("count").textContent="Total Students: "+students.length;
- document.getElementById("records").innerHTML=list.map(s=>
+
+document.getElementById("records").innerHTML=list.map(s=>
 `<tr>
 <td>${s.id}</td>
 <td>${s.name}</td>
 <td>${s.gender}</td>
-<td>${s.father || ""}</td>
-<td>${s.mother || ""}</td>
-<td>${s.dob || ""}</td>
-<td>${s.grade || ""}</td>
-<td>${s.phone || ""}</td>
-<td>${s.address || ""}</td>
-<td>${s.familyPhone || ""}</td>
-<td>${s.previousSchool || ""}</td>
+<td>${s.father||""}</td>
+<td>${s.mother||""}</td>
+<td>${s.dob||""}</td>
+<td>${s.grade||""}</td>
+<td>${s.phone||""}</td>
+<td>${s.address||""}</td>
+<td>${s.familyPhone||""}</td>
+<td>${s.previousSchool||""}</td>
 <td>
 <button onclick="editStudent('${s.id}')">Edit</button>
 <button class="delete" onclick="removeStudent('${s.id}')">Delete</button>
 </td>
 </tr>`
 ).join("");
- document.getElementById("studentForm").addEventListener("submit",function(e){
+}
+
+document.getElementById("studentForm").addEventListener("submit",function(e){
 e.preventDefault();
 
 let id=document.getElementById("sid").value.trim();
@@ -127,44 +132,39 @@ phone:document.getElementById("phone").value.trim()
 localStorage.setItem("ct_students",JSON.stringify(students));
 this.reset();
 showStudents();
+alert("Student saved successfully!");
 });
+
 function removeStudent(id){
 if(confirm("Delete this student?")){
 students=students.filter(s=>s.id!==id);
 localStorage.setItem("ct_students",JSON.stringify(students));
 showStudents();
-}}
-  function editStudent(id){
+}
+}
+
+function editStudent(id){
 let s=students.find(x=>x.id===id);
 if(!s)return;
 
 let name=prompt("Enter student full name:",s.name);
 if(name===null)return;
-
 let gender=prompt("Enter gender:",s.gender);
 if(gender===null)return;
-
 let father=prompt("Enter father's name:",s.father||"");
 if(father===null)return;
-
 let mother=prompt("Enter mother's name:",s.mother||"");
 if(mother===null)return;
-
 let dob=prompt("Enter date of birth:",s.dob||"");
 if(dob===null)return;
-
 let grade=prompt("Enter class:",s.grade);
 if(grade===null)return;
-
 let phone=prompt("Enter phone number:",s.phone);
 if(phone===null)return;
-
 let address=prompt("Enter home address:",s.address||"");
 if(address===null)return;
-
 let familyPhone=prompt("Enter family phone:",s.familyPhone||"");
 if(familyPhone===null)return;
-
 let previousSchool=prompt("Enter previous school:",s.previousSchool||"");
 if(previousSchool===null)return;
 
@@ -182,7 +182,8 @@ s.previousSchool=previousSchool.trim();
 localStorage.setItem("ct_students",JSON.stringify(students));
 showStudents();
 }
-   showStudents();
-</script>
+
+showStudents();
+ </script>
 </body>
 </html>
