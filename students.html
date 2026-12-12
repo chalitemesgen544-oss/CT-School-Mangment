@@ -44,7 +44,11 @@ th{background:#0755a5;color:white}
 </select>
 <input id="grade" placeholder="Grade / Class" required>
 <label>Student Photo</label>
- <input type="file" id="photo" accept="image/*">
+ <label>Take Photo (Camera)</label>
+<input type="file" id="photoCamera" accept="image/*" capture="environment">
+
+<label>Choose Photo (Gallery)</label>
+<input type="file" id="photo" accept="image/*">
   <input id="phone" placeholder="Phone Number">
 <button type="submit">Save Student</button>
 </form>
@@ -115,7 +119,7 @@ document.getElementById("studentForm").addEventListener("submit", async function
 e.preventDefault();
 
 let id=document.getElementById("sid").value.trim();
-let photoFile = document.getElementById("photo").files[0];
+ let photoFile = document.getElementById("photoCamera").files[0] || document.getElementById("photo").files[0]; 
 let photoData = "";
 
 if(photoFile){
