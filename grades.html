@@ -76,7 +76,19 @@ body{background:white}
 
 <option>12A</option><option>12B</option>
 <option>12C</option><option>12D</option>
- 
+ <h3>Subject Management</h3>
+
+<label>Select Class for Subject</label>
+<select id="subjectClass">
+<option value="">Select Class</option>
+</select>
+
+<label>Subject Name</label>
+<input type="text" id="subjectName" placeholder="Enter Subject Name">
+
+<button type="button" onclick="saveSubject()">Save Subject</button>
+
+<div id="subjectList"></div>
  
 </select>
 
@@ -255,6 +267,46 @@ alert("Storage error. Please try again.");
 }
 
 function loadGrades(){
+ function saveSubject(){
+let grade=document.getElementById("subjectClass").value;
+let name=document.getElementById("subjectName").value.trim();
+
+if(!grade || !name){
+alert("Select class and enter subject name");
+return;
+}
+
+let subjects=JSON.parse(localStorage.getItem("ct_subjects")||"[]");
+
+if(subjects.some(s=>s.grade===grade && s.name.toLowerCase()===name.toLowerCase())){
+alert("Subject already exists in this class");
+return;
+}
+
+subjects.push({grade:grade,name:name});
+
+localStorage.setItem("ct_subjects",JSON.stringify(subjects));
+
+document.getElementById("subjectName").value="";
+showSubjects();
+
+alert("Subject saved successfully!");
+}
+
+function showSubjects(){
+let grade=document.getElementById("subjectClass").value;
+let subjects=JSON.parse(localStorage.getItem("ct_subjects")||"[]");
+
+let list=subjects.filter(s=>s.grade===grade);
+
+document.getElementById("subjectList").innerHTML=
+list.map(s=>"<p>"+s.name+"</p>").join("");
+}
+
+document.getElementById("subjectClass").innerHTML=
+document.getElementById("grade").innerHTML;
+
+document.getElementById("subjectClass").addEventListener("change",showSubjects);
 showStudents();
 }
 </script>
