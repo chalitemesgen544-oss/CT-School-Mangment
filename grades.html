@@ -143,8 +143,9 @@ Project 10 | Midterm 10 | Final Exam 50
 let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
 let grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
 
+ 
 function showStudents(){
-let selectedGrade=document.getElementById("grade").value;
+let selectedGrade=document.getElementById("grade").value.trim();
 let subject=document.getElementById("subject").value.trim();
 
 if(!selectedGrade){
@@ -156,12 +157,21 @@ alert("Please enter subject");
 return;
 }
 
-let list=students.filter(s=>String(s.grade).trim().toLowerCase()===selectedGrade.toLowerCase());
+// Read saved grades again from browser storage
+grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
+
+let list=students.filter(s=>
+String(s.grade).trim().toLowerCase()===selectedGrade.toLowerCase()
+);
 
 document.getElementById("studentCount").textContent="Total Students: "+list.length;
 
 document.getElementById("records").innerHTML=list.map((s,i)=>{
-let saved=grades.find(g=>g.id===s.id && g.grade===selectedGrade && g.subject.toLowerCase()===subject.toLowerCase());
+let saved=grades.find(g=>
+String(g.id).trim()===String(s.id).trim() &&
+String(g.grade).trim().toLowerCase()===selectedGrade.toLowerCase() &&
+String(g.subject).trim().toLowerCase()===subject.toLowerCase()
+);
 
 return `
 <tr data-id="${s.id}">
@@ -209,7 +219,7 @@ function saveGrades(){
 let selectedGrade=document.getElementById("grade").value;
 let subject=document.getElementById("subject").value.trim();
 let year=document.getElementById("year").value.trim();
-
+grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
 if(!selectedGrade || !subject){
 alert("Select class and enter subject");
 return;
