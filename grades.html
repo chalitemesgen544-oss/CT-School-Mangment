@@ -140,9 +140,11 @@ Project 10 | Midterm 10 | Final Exam 50
 </div>
 
 <script>
-let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
-let grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
-
+ let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
+window.addEventListener("pageshow",function(){
+students=JSON.parse(localStorage.getItem("ct_students")||"[]");
+grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
+});
  
 function showStudents(){
 let selectedGrade=document.getElementById("grade").value.trim();
