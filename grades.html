@@ -1,4 +1,4 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,28 +42,21 @@ body{background:white}
 <div class="card">
 <h3>Grade Information</h3>
 
-
 <label>Class:</label>
-<select id="grade" onchange="showStudents()">
+<select id="grade" onchange="saveSelection();showStudents()">
 <option value="">Select Class</option>
-
 <option>1A</option><option>1B</option><option>1C</option>
 <option>1D</option><option>1E</option><option>1F</option>
-
 <option>2A</option><option>2B</option><option>2C</option>
 <option>2D</option><option>2E</option><option>2F</option>
-
 <option>3A</option><option>3B</option><option>3C</option>
 <option>3D</option><option>3E</option><option>3F</option>
-
 <option>4A</option><option>4B</option><option>4C</option>
 <option>4D</option><option>4E</option><option>4F</option>
-
 <option>5A</option><option>5B</option><option>5C</option><option>5D</option>
 <option>6A</option><option>6B</option><option>6C</option><option>6D</option>
 <option>7A</option><option>7B</option><option>7C</option><option>7D</option>
 <option>8A</option><option>8B</option><option>8C</option><option>8D</option>
-
 <option>9A</option><option>9B</option><option>9C</option><option>9D</option>
 <option>10A</option><option>10B</option><option>10C</option><option>10D</option>
 <option>11A</option><option>11B</option><option>11C</option><option>11D</option>
@@ -74,7 +67,6 @@ body{background:white}
 
 <div class="card">
 <h3>Subject Management</h3>
-
 <label>Select Class for Subject</label>
 <select id="subjectClass">
 <option value="">Select Class</option>
@@ -82,24 +74,21 @@ body{background:white}
 
 <label>Subject Name</label>
 <input type="text" id="subjectName" placeholder="Enter Subject Name">
-
 <button type="button" onclick="saveSubject()">Save Subject</button>
-
 <div id="subjectList"></div>
 </div>
- 
 
 <br>
 <label>Subject:</label>
-<input id="subject" placeholder="Enter subject name">
+<input id="subject" placeholder="Enter subject name" onchange="saveSelection()">
 
 <br>
 <label>Academic Year:</label>
 <input id="year" value="2019 ALH (2026/2027)">
 
 <br>
-<button onclick="showStudents()">Load Students</button>
-<button onclick="loadGrades()">Load Saved Grades</button>
+<button type="button" onclick="showStudents()">Load Students</button>
+<button type="button" onclick="loadGrades()">Load Saved Grades</button>
 </div>
 
 <div class="card">
@@ -108,6 +97,7 @@ body{background:white}
 Homework 5 | Classwork 5 | Quiz 10 | Assignment 10 |
 Project 10 | Midterm 10 | Final Exam 50
 </p>
+
 <div id="studentCount">Total Students: 0</div>
 
 <div class="table-wrap">
@@ -133,53 +123,93 @@ Project 10 | Midterm 10 | Final Exam 50
 </div>
 
 <br>
-<button onclick="saveGrades()">Save Grades</button>
-<button onclick="window.print()">Print Report</button>
+<button type="button" onclick="saveGrades()">Save Grades</button>
+<button type="button" onclick="window.print()">Print Report</button>
 </div>
 
 </div>
 
 <script>
- let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
- window.addEventListener("pageshow",function(){
+let students=[];
+let grades=[];
+
+function readStorage(){
+try{
 students=JSON.parse(localStorage.getItem("ct_students")||"[]");
 grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
-
-let grade=document.getElementById("grade").value;
-let subject=document.getElementById("subject").value.trim();
-
-if(grade && subject){
-showStudents();
+}catch(e){
+students=[];
+grades=[];
 }
-});
- alert("Students in storage: "+students.length);
+}
+
+function saveSelection(){
+localStorage.setItem("ct_grade_selected_class",
+document.getElementById("grade").value);
+
+localStorage.setItem("ct_grade_selected_subject",
+document.getElementById("subject").value.trim());
+
+localStorage.setItem("ct_grade_selected_year",
+document.getElementById("year").value.trim());
+}
+
+function restorePage(){
+readStorage();
+
+let savedClass=localStorage.getItem("ct_grade_selected_class")||"";
+let savedSubject=localStorage.getItem("ct_grade_selected_subject")||"";
+let savedYear=localStorage.getItem("ct_grade_selected_year");
+
+document.getElementById("grade").value=savedClass;
+document.getElementById("subject").value=savedSubject;
+
+if(savedYear){
+document.getElementById("year").value=savedYear;
+}
+
+document.getElementById("subjectClass").innerHTML=
+document.getElementById("grade").innerHTML;
+
+showSubjects();
+
+if(savedClass){
+showStudents();
+}else{
+document.getElementById("records").innerHTML="";
+document.getElementById("studentCount").textContent="Total Students: 0";
+}
+}
+
+window.addEventListener("pageshow",restorePage);
+
 function showStudents(){
+readStorage();
+
 let selectedGrade=document.getElementById("grade").value.trim();
 let subject=document.getElementById("subject").value.trim();
 
 if(!selectedGrade){
-alert("Please select class");
-return;
-}
-if(!subject){
-alert("Please enter subject");
+document.getElementById("records").innerHTML="";
+document.getElementById("studentCount").textContent="Total Students: 0";
 return;
 }
 
-// Read saved grades again from browser storage
-grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
+saveSelection();
 
 let list=students.filter(s=>
-String(s.grade).trim().toLowerCase()===selectedGrade.toLowerCase()
+String(s.grade||"").trim().toLowerCase()===selectedGrade.toLowerCase()
 );
 
-document.getElementById("studentCount").textContent="Total Students: "+list.length;
+document.getElementById("studentCount").textContent=
+"Total Students: "+list.length;
 
 document.getElementById("records").innerHTML=list.map((s,i)=>{
+
 let saved=grades.find(g=>
 String(g.id).trim()===String(s.id).trim() &&
 String(g.grade).trim().toLowerCase()===selectedGrade.toLowerCase() &&
-String(g.subject).trim().toLowerCase()===subject.toLowerCase()
+String(g.subject||"").trim().toLowerCase()===subject.toLowerCase()
 );
 
 return `
@@ -209,45 +239,56 @@ function calculate(input){
 let row=input.closest("tr");
 let fields=["hm","hd","quiz","assignment","project","midterm","final"];
 let limits=[5,5,10,10,10,10,50];
+
 let values=fields.map((f,i)=>{
 let el=row.querySelector("."+f);
 let v=Number(el.value)||0;
+
 if(v<0 || v>limits[i]){
 el.value="";
 return 0;
 }
 return v;
 });
+
 let assessment=values.slice(0,6).reduce((a,b)=>a+b,0);
 let total=assessment+values[6];
+
 row.querySelector(".assessment").textContent=assessment;
 row.querySelector(".grand").textContent=total;
 }
 
 function saveGrades(){
-let selectedGrade=document.getElementById("grade").value;
+readStorage();
+
+let selectedGrade=document.getElementById("grade").value.trim();
 let subject=document.getElementById("subject").value.trim();
 let year=document.getElementById("year").value.trim();
-grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
+
 if(!selectedGrade || !subject){
 alert("Select class and enter subject");
 return;
 }
 
 let rows=document.querySelectorAll("#records tr[data-id]");
+
 if(rows.length===0){
 alert("No student records to save");
 return;
 }
 
+let updatedGrades=[...grades];
+
 for(let row of rows){
-let id=row.dataset.id;
+let id=String(row.dataset.id);
 let values={};
 let fields=["hm","hd","quiz","assignment","project","midterm","final"];
 let limits=[5,5,10,10,10,10,50];
 
 for(let i=0;i<fields.length;i++){
-let value=row.querySelector("."+fields[i]).value;
+let input=row.querySelector("."+fields[i]);
+let value=input.value;
+
 if(value==="" || Number(value)<0 || Number(value)>limits[i]){
 alert("Enter valid marks for all students. Maximum mark: "+limits[i]);
 return;
@@ -259,11 +300,13 @@ let assessment=values.hm+values.hd+values.quiz+
 values.assignment+values.project+values.midterm;
 let total=assessment+values.final;
 
-grades=grades.filter(g=>!(g.id===id &&
-g.grade===selectedGrade &&
-g.subject.toLowerCase()===subject.toLowerCase()));
+updatedGrades=updatedGrades.filter(g=>!(
+String(g.id).trim()===id &&
+String(g.grade).trim().toLowerCase()===selectedGrade.toLowerCase() &&
+String(g.subject||"").trim().toLowerCase()===subject.toLowerCase()
+));
 
-grades.push({
+updatedGrades.push({
 id:id,
 grade:selectedGrade,
 subject:subject,
@@ -275,16 +318,18 @@ total:total
 }
 
 try{
-localStorage.setItem("ct_grades",JSON.stringify(grades));
+localStorage.setItem("ct_grades",JSON.stringify(updatedGrades));
+grades=updatedGrades;
+saveSelection();
 alert("Grades saved successfully!");
 }catch(e){
-alert("Storage error. Please try again.");
+alert("Storage error: "+e.message);
 }
 }
 
- 
- 
 function loadGrades(){
+readStorage();
+
 let selectedGrade=document.getElementById("grade").value.trim();
 let subject=document.getElementById("subject").value.trim();
 
@@ -293,14 +338,18 @@ alert("Select class and enter subject");
 return;
 }
 
-grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
+saveSelection();
 showStudents();
 
-if(grades.length===0){
-alert("No saved grade records found.");
-}
-}
+let count=grades.filter(g=>
+String(g.grade).trim().toLowerCase()===selectedGrade.toLowerCase() &&
+String(g.subject||"").trim().toLowerCase()===subject.toLowerCase()
+).length;
 
+if(count===0){
+alert("No saved grades found for this class and subject.");
+}
+}
 
 function saveSubject(){
 let grade=document.getElementById("subjectClass").value;
@@ -313,7 +362,10 @@ return;
 
 let subjects=JSON.parse(localStorage.getItem("ct_subjects")||"[]");
 
-if(subjects.some(s=>s.grade===grade && s.name.toLowerCase()===name.toLowerCase())){
+if(subjects.some(s=>
+s.grade===grade &&
+s.name.toLowerCase()===name.toLowerCase()
+)){
 alert("Subject already exists in this class");
 return;
 }
