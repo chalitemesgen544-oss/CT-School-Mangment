@@ -145,7 +145,7 @@ window.addEventListener("pageshow",function(){
 students=JSON.parse(localStorage.getItem("ct_students")||"[]");
 grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
 });
- 
+ alert("Students in storage: "+students.length);
 function showStudents(){
 let selectedGrade=document.getElementById("grade").value.trim();
 let subject=document.getElementById("subject").value.trim();
