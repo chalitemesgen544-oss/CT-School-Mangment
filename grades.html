@@ -141,9 +141,16 @@ Project 10 | Midterm 10 | Final Exam 50
 
 <script>
  let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
-window.addEventListener("pageshow",function(){
+ window.addEventListener("pageshow",function(){
 students=JSON.parse(localStorage.getItem("ct_students")||"[]");
 grades=JSON.parse(localStorage.getItem("ct_grades")||"[]");
+
+let grade=document.getElementById("grade").value;
+let subject=document.getElementById("subject").value.trim();
+
+if(grade && subject){
+showStudents();
+}
 });
  alert("Students in storage: "+students.length);
 function showStudents(){
