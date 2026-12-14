@@ -269,15 +269,37 @@ showTimetable();
 }
 
 // UNIQUE CLASS LIST
+ 
 function getClasses(){
 
-return [...new Set(
-assignments.map(a=>a.className)
-)].sort((a,b)=>
+let allClasses=[];
+
+// Add all grades and sections
+for(let grade=1;grade<=12;grade++){
+
+let sections=["A","B","C","D"];
+
+sections.forEach(section=>{
+allClasses.push(grade+section);
+});
+
+}
+
+// Include any additional teacher classes
+assignments.forEach(a=>{
+
+if(a.className && !allClasses.includes(a.className)){
+allClasses.push(a.className);
+}
+
+});
+
+return [...new Set(allClasses)].sort((a,b)=>
 a.localeCompare(b,undefined,{numeric:true})
 );
 
 }
+
 
 // LOAD CLASS FILTER
 function showClasses(){
