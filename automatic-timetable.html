@@ -1,118 +1,34 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CT Automatic Timetable Generator</title>
-
 <style>
 *{box-sizing:border-box}
-
-body{
-font-family:Arial,sans-serif;
-margin:0;
-background:#f1f5fb;
-color:#183153;
-}
-
-header{
-background:#0755a5;
-color:white;
-padding:18px;
-text-align:center;
-}
-
-main{
-max-width:1100px;
-margin:auto;
-padding:15px;
-}
-
-.card{
-background:white;
-padding:16px;
-margin:12px 0;
-border-radius:10px;
-box-shadow:0 2px 7px #0001;
-}
-
-button{
-width:100%;
-padding:12px;
-margin:6px 0;
-border:0;
-border-radius:6px;
-background:#0755a5;
-color:white;
-font-size:15px;
-font-weight:bold;
-cursor:pointer;
-}
-
-.green{background:#16803c}
-.red{background:#c62828}
-.gray{background:#64748b}
-
-input,select{
-width:100%;
-padding:11px;
-margin:6px 0 12px;
-border:1px solid #ccc;
-border-radius:6px;
-font-size:15px;
-}
-
+body{font-family:Arial,sans-serif;margin:0;background:#f1f5fb;color:#183153}
+header{background:#0755a5;color:white;padding:18px;text-align:center}
+main{max-width:1100px;margin:auto;padding:15px}
+.card{background:white;padding:16px;margin:12px 0;border-radius:10px;box-shadow:0 2px 7px #0001}
+button{width:100%;padding:12px;margin:6px 0;border:0;border-radius:6px;background:#0755a5;color:white;font-size:15px;font-weight:bold;cursor:pointer}
+.green{background:#16803c}.red{background:#c62828}.gray{background:#64748b}
+input,select{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ccc;border-radius:6px;font-size:15px}
 .table-wrap{overflow-x:auto}
-
-table{
-width:100%;
-border-collapse:collapse;
-min-width:650px;
-}
-
-th,td{
-border:1px solid #ddd;
-padding:9px;
-text-align:center;
-}
-
-th{
-background:#0755a5;
-color:white;
-}
-
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{border:1px solid #ddd;padding:9px;text-align:center}
+th{background:#0755a5;color:white}
 td{background:white}
-
-.notice{
-padding:12px;
-border-radius:7px;
-background:#e0f2fe;
-margin:10px 0;
-}
-
-.success{
-background:#dcfce7;
-color:#166534;
-}
-
-.error{
-background:#fee2e2;
-color:#991b1b;
-}
-
+.notice{padding:12px;border-radius:7px;background:#e0f2fe;margin:10px 0}
+.success{background:#dcfce7;color:#166534}
+.error{background:#fee2e2;color:#991b1b}
 #results{display:none}
-
 @media print{
-header, .no-print, #setupCard, #statusCard, #resultsTitle{
-display:none!important;
-}
-body{background:white}
-.card{box-shadow:none}
+header,.no-print,#setupCard,#statusCard,#resultsTitle{display:none!important}
+body{background:white}.card{box-shadow:none}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -121,9 +37,7 @@ body{background:white}
 </header>
 
 <main>
-
 <div class="card" id="setupCard">
-
 <h3>Timetable Generation</h3>
 
 <label>Academic Year</label>
@@ -141,37 +55,22 @@ body{background:white}
 <p>Total: 30 periods per week</p>
 </div>
 
-<button class="green" onclick="generateTimetable()">
-GENERATE AUTOMATIC TIMETABLE
-</button>
-
-<button class="gray" onclick="showSaved()">
-VIEW SAVED TIMETABLE
-</button>
-
-<button class="red" onclick="deleteTimetable()">
-DELETE SAVED TIMETABLE
-</button>
-
+<button class="green" onclick="generateTimetable()">GENERATE AUTOMATIC TIMETABLE</button>
+<button class="gray" onclick="showSaved()">VIEW SAVED TIMETABLE</button>
+<button class="red" onclick="deleteTimetable()">DELETE SAVED TIMETABLE</button>
 </div>
 
 <div class="card" id="statusCard">
-
 <h3>System Status</h3>
 <div id="status"></div>
-
 </div>
 
 <div id="results">
-
 <div class="card">
-
 <h3 id="resultsTitle">Generated Timetable</h3>
-
 <div id="summary"></div>
 
 <label class="no-print">View Timetable By</label>
-
 <select id="viewType" class="no-print" onchange="showTimetable()">
 <option value="class">Class Timetable</option>
 <option value="teacher">Teacher Timetable</option>
@@ -189,80 +88,75 @@ DELETE SAVED TIMETABLE
 </table>
 </div>
 
-<button class="no-print" onclick="window.print()">
-PRINT TIMETABLE
-</button>
-
+<button class="no-print" onclick="window.print()">PRINT TIMETABLE</button>
 </div>
 </div>
 
 <div class="card">
 <a href="index.html">Back to Home</a>
 </div>
-
 </main>
 
 <script>
-
-const DAYS=[
-"Monday",
-"Tuesday",
-"Wednesday",
-"Thursday",
-"Friday"
-];
-
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"];
 const PERIODS=[1,2,3,4,5,6];
 
 let teachers=[];
 let credits=[];
 let subjects=[];
 let timetable=[];
-
 let currentYear="";
+
+// Read saved data safely
+function readArray(key){
+try{
+let value=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(value)?value:[];
+}catch(error){
+console.error("Data reading error:",key,error);
+return [];
+}
+}
+
+// Teacher identity
+function teacherKey(t){
+return String(t.id||t.code||t.name||"");
+}
 
 // LOAD DATA
 function loadData(){
-
-teachers=JSON.parse(
-localStorage.getItem("ct_teachers")||"[]"
-);
-
-credits=JSON.parse(
-localStorage.getItem("ct_credit_hours")||"[]"
-);
-
-subjects=JSON.parse(
-localStorage.getItem("ct_subjects")||"[]"
-);
+teachers=readArray("ct_teachers");
+credits=readArray("ct_credit_hours");
+subjects=readArray("ct_subjects");
 
 let classes=[...new Set([
-...credits.map(c=>c.grade),
+...credits.map(c=>String(c.grade||"")),
 ...teachers.flatMap(t=>
-(t.assignments||[]).map(a=>a.className)
+(t.assignments||[]).map(a=>String(a.className||""))
 )
-])].sort((a,b)=>
+])].filter(Boolean).sort((a,b)=>
 a.localeCompare(b,undefined,{numeric:true})
 );
 
 let select=document.getElementById("classFilter");
+let previous=select.value;
+
+select.innerHTML='<option value="ALL">All Classes</option>';
 
 classes.forEach(c=>{
-
 let option=document.createElement("option");
 option.value=c;
 option.textContent=c;
 select.appendChild(option);
-
 });
 
-showStatus();
+if(classes.includes(previous))select.value=previous;
 
+showStatus();
 }
 
 // STATUS
 function showStatus(){
-
 let box=document.getElementById("status");
 
 box.innerHTML=`
@@ -271,54 +165,42 @@ box.innerHTML=`
 <p>Credit Hour Records: <b>${credits.length}</b></p>
 `;
 
-if(!teachers.length || !credits.length){
-
+if(!teachers.length||!credits.length){
 box.innerHTML+=`
 <div class="notice error">
 Teacher or Credit Hour data is missing.
-Please register the required information first.
-</div>
-`;
-
+Check the original management pages and use the same browser.
+</div>`;
 }else{
-
 box.innerHTML+=`
 <div class="notice success">
 System data loaded successfully.
-</div>
-`;
-
+</div>`;
 }
-
 }
 
 // GENERATE
 function generateTimetable(){
-
 loadData();
 
-let selectedClass=
-document.getElementById("classFilter").value;
-
+let selectedClass=document.getElementById("classFilter").value;
 currentYear=document.getElementById("year").value.trim();
 
 if(!currentYear){
 alert("Please enter Academic Year.");
 return;
 }
-
 if(!teachers.length){
 alert("No teachers registered.");
 return;
 }
-
 if(!credits.length){
 alert("No Credit Hour records found.");
 return;
 }
 
 let selectedCredits=credits.filter(c=>
-selectedClass==="ALL"||c.grade===selectedClass
+selectedClass==="ALL"||String(c.grade)===selectedClass
 );
 
 if(!selectedCredits.length){
@@ -326,225 +208,171 @@ alert("No Credit Hour records for selected class.");
 return;
 }
 
-// BUILD REQUIREMENTS
 let tasks=[];
 let problems=[];
 
 selectedCredits.forEach(c=>{
-
+let grade=String(c.grade||"");
+let subject=String(c.subject||"").trim();
 let credit=Number(c.credit);
 
-if(!Number.isInteger(credit)||credit<1||credit>30){
-problems.push(c.grade+" - "+c.subject+": Invalid Credit Hour");
+if(!grade||!subject||!Number.isInteger(credit)||credit<1||credit>30){
+problems.push(grade+" - "+subject+": Invalid Credit Hour record");
 return;
 }
 
 let matchingTeachers=teachers.filter(t=>
 (t.assignments||[]).some(a=>
-a.className===c.grade &&
-a.subject.toLowerCase()===c.subject.toLowerCase()
+String(a.className)===grade&&
+String(a.subject||"").trim().toLowerCase()===subject.toLowerCase()
 )
 );
 
 if(!matchingTeachers.length){
-
-problems.push(
-c.grade+" - "+c.subject+": No assigned teacher"
-);
-
+problems.push(grade+" - "+subject+": No assigned teacher");
 return;
-
 }
 
 for(let i=0;i<credit;i++){
-
 tasks.push({
-grade:c.grade,
-subject:c.subject,
-teachers:matchingTeachers,
-number:i+1
+grade:grade,
+subject:subject,
+teachers:matchingTeachers
 });
-
 }
-
 });
 
 if(problems.length){
-
-alert(
-"Some records need correction:\n\n"+
-problems.join("\n")
-);
-
+alert("Please correct these records:\n\n"+problems.join("\n"));
 return;
-
 }
 
-// MAXIMUM CREDIT CHECK
+// CHECK CLASS TOTALS
 let classTotals={};
-
 tasks.forEach(t=>{
 classTotals[t.grade]=(classTotals[t.grade]||0)+1;
 });
 
-let excessive=Object.entries(classTotals)
-.filter(([grade,total])=>total>30);
-
+let excessive=Object.entries(classTotals).filter(x=>x[1]>30);
 if(excessive.length){
-
-alert(
-"Credit Hours exceed 30 periods per week:\n"+
-excessive.map(x=>x[0]+": "+x[1]).join("\n")
-);
-
+alert("Credit Hours exceed 30 periods per week:\n"+
+excessive.map(x=>x[0]+": "+x[1]).join("\n"));
 return;
-
 }
 
 // SCHEDULING
 let result=null;
 
-for(let attempt=0;attempt<500;attempt++){
-
+for(let attempt=0;attempt<1500;attempt++){
 let schedule=[];
 let usedClass=new Set();
 let usedTeacher=new Set();
 
-let shuffled=[...tasks].sort(()=>
-Math.random()-.5
-);
-
-// Hardest tasks first
-shuffled.sort((a,b)=>
+let shuffled=[...tasks].sort((a,b)=>
 a.teachers.length-b.teachers.length
 );
+
+for(let i=shuffled.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+}
 
 let failed=false;
 
 for(let task of shuffled){
-
 let options=[];
 
 for(let teacher of task.teachers){
+let key=teacherKey(teacher);
+if(!key)continue;
 
 for(let day of DAYS){
-
 for(let period of PERIODS){
+let classSlot=task.grade+"|"+day+"|"+period;
+let teacherSlot=key+"|"+day+"|"+period;
 
-let classKey=
-task.grade+"|"+day+"|"+period;
-
-let teacherKey=
-teacher.id+"|"+day+"|"+period;
-
-if(
-!usedClass.has(classKey)&&
-!usedTeacher.has(teacherKey)
-){
-
-options.push({
-teacher:teacher,
-day:day,
-period:period
-});
-
+if(!usedClass.has(classSlot)&&!usedTeacher.has(teacherSlot)){
+options.push({teacher,day,period});
 }
-
 }
-
 }
-
 }
 
 if(!options.length){
-
 failed=true;
 break;
-
 }
 
-// Random available slot
-let choice=options[
-Math.floor(Math.random()*options.length)
-];
+let choice=options[Math.floor(Math.random()*options.length)];
+let key=teacherKey(choice.teacher);
 
-let record={
+schedule.push({
 grade:task.grade,
 subject:task.subject,
-teacherId:choice.teacher.id,
-teacherName:choice.teacher.name,
+teacherId:String(choice.teacher.id||choice.teacher.code||""),
+teacherKey:key,
+teacherName:String(choice.teacher.name||""),
 day:choice.day,
 period:choice.period
-};
+});
 
-schedule.push(record);
-
-usedClass.add(
-task.grade+"|"+choice.day+"|"+choice.period
-);
-
-usedTeacher.add(
-choice.teacher.id+"|"+choice.day+"|"+choice.period
-);
-
+usedClass.add(task.grade+"|"+choice.day+"|"+choice.period);
+usedTeacher.add(key+"|"+choice.day+"|"+choice.period);
 }
 
-if(!failed && schedule.length===tasks.length){
-
+if(!failed&&schedule.length===tasks.length){
 result=schedule;
 break;
-
 }
-
 }
 
 if(!result){
-
-alert(
-"Complete timetable could not be generated.\n\n"+
-"Please check teacher availability, Credit Hours "+
-"and class assignments. There may be insufficient "+
-"available periods."
-);
-
+alert("Complete timetable could not be generated.\n\nCheck teacher assignments and Credit Hours. There may be insufficient available periods.");
 return;
-
 }
 
-timetable=result;
-currentYear=document.getElementById("year").value.trim();
-
-localStorage.setItem(
-"ct_auto_timetable",
-JSON.stringify({
+// SAVE TIMETABLE
+try{
+let savedData={
 year:currentYear,
-schedule:timetable
-})
-);
+schedule:result
+};
 
-showSaved();
+localStorage.setItem("ct_auto_timetable",JSON.stringify(savedData));
 
-alert("Automatic Timetable Generated Successfully!");
-
+let check=JSON.parse(localStorage.getItem("ct_auto_timetable")||"null");
+if(!check||!Array.isArray(check.schedule)){
+throw new Error("Save verification failed");
 }
 
-// SHOW SAVED
-function showSaved(){
+timetable=check.schedule;
+showSaved(true);
+alert("Automatic Timetable Generated and Saved Successfully!");
+}catch(error){
+alert("Timetable could not be saved. Browser storage may be full or disabled.");
+console.error(error);
+}
+}
 
-let saved=JSON.parse(
-localStorage.getItem("ct_auto_timetable")||"null"
-);
+// SHOW SAVED TIMETABLE
+function showSaved(silent=false){
+let saved;
 
-if(!saved||!saved.schedule){
-alert("No saved timetable found.");
+try{
+saved=JSON.parse(localStorage.getItem("ct_auto_timetable")||"null");
+}catch(error){
+saved=null;
+}
+
+if(!saved||!Array.isArray(saved.schedule)||!saved.schedule.length){
+if(!silent)alert("No saved timetable found.");
 return;
 }
 
 timetable=saved.schedule;
-currentYear=saved.year;
+currentYear=saved.year||"";
 
 document.getElementById("year").value=currentYear;
-
 document.getElementById("results").style.display="block";
 
 document.getElementById("summary").innerHTML=
@@ -553,63 +381,46 @@ Academic Year: <b>${escapeHTML(currentYear)}</b><br>
 Total Assignments: <b>${timetable.length}</b>
 </div>`;
 
-document.getElementById("personSelect").innerHTML=
-'<option value="">Select</option>';
-
 showTimetable();
-
 }
 
 // DISPLAY TIMETABLE
 function showTimetable(){
+if(!timetable.length)return;
 
 let type=document.getElementById("viewType").value;
 let select=document.getElementById("personSelect");
-
 let previous=select.value;
-
 let people=[];
 
 if(type==="class"){
-
 people=[...new Set(timetable.map(t=>t.grade))].sort();
-
 }else{
-
-people=[...new Set(timetable.map(t=>t.teacherId))];
-
+people=[...new Set(timetable.map(t=>t.teacherKey||t.teacherId||t.teacherName))].sort();
 }
 
 select.innerHTML='<option value="">Select</option>';
 
 people.forEach(p=>{
-
 let option=document.createElement("option");
 option.value=p;
 
 if(type==="class"){
-
 option.textContent=p;
-
 }else{
-
-let teacher=timetable.find(t=>t.teacherId===p);
-option.textContent=teacher.teacherName+" ("+p+")";
-
+let teacher=timetable.find(t=>(t.teacherKey||t.teacherId||t.teacherName)===p);
+option.textContent=(teacher.teacherName||p)+" ("+(teacher.teacherId||p)+")";
 }
-
 select.appendChild(option);
-
 });
 
 if(people.includes(previous)){
 select.value=previous;
-}else if(people.length===1){
+}else if(people.length){
 select.value=people[0];
 }
 
 let chosen=select.value;
-
 let head=document.getElementById("tableHead");
 let body=document.getElementById("tableBody");
 
@@ -617,98 +428,66 @@ head.innerHTML="";
 body.innerHTML="";
 
 let header="<tr><th>Period</th>";
-
-DAYS.forEach(d=>{
-header+="<th>"+d+"</th>";
-});
-
+DAYS.forEach(d=>header+="<th>"+d+"</th>");
 header+="</tr>";
 head.innerHTML=header;
 
 PERIODS.forEach(period=>{
-
 let row=document.createElement("tr");
-
 let first=document.createElement("th");
 first.textContent="Period "+period;
 row.appendChild(first);
 
 DAYS.forEach(day=>{
-
 let td=document.createElement("td");
 
 let item=timetable.find(t=>
-t.day===day &&
-Number(t.period)===period &&
-(type==="class"?
-t.grade===chosen:
-t.teacherId===chosen)
+t.day===day&&Number(t.period)===period&&
+(type==="class"
+?t.grade===chosen
+:(t.teacherKey||t.teacherId||t.teacherName)===chosen)
 );
 
 if(item){
-
 if(type==="class"){
-
-td.innerHTML=
-"<b>"+escapeHTML(item.subject)+"</b><br>"+
-escapeHTML(item.teacherName);
-
+td.innerHTML="<b>"+escapeHTML(item.subject)+"</b><br>"+escapeHTML(item.teacherName);
 }else{
-
-td.innerHTML=
-"<b>"+escapeHTML(item.subject)+"</b><br>"+
-escapeHTML(item.grade);
-
+td.innerHTML="<b>"+escapeHTML(item.subject)+"</b><br>"+escapeHTML(item.grade);
 }
-
 }else{
-
 td.textContent="-";
-
 }
-
 row.appendChild(td);
-
 });
-
 body.appendChild(row);
-
 });
-
 }
 
 // SAFE TEXT
 function escapeHTML(value){
-
-return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
-
 }
 
 // DELETE
 function deleteTimetable(){
-
 if(!confirm("Delete saved timetable?"))return;
 
 localStorage.removeItem("ct_auto_timetable");
-
 timetable=[];
 
 document.getElementById("results").style.display="none";
+document.getElementById("tableHead").innerHTML="";
+document.getElementById("tableBody").innerHTML="";
 
 alert("Saved timetable deleted.");
-
 }
 
 // START
 loadData();
+showSaved(true);
 
 </script>
-
 </body>
 </html>
