@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Teacher Timetable Assignment</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+font-family:Arial,sans-serif;
+background:#f1f5f9;
+margin:0;
+padding:15px;
+color:#1e293b;
+}
+
+header{
+background:#123c69;
+color:white;
+padding:20px;
+text-align:center;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+.card{
+background:white;
+padding:18px;
+border-radius:10px;
+margin-bottom:20px;
+box-shadow:0 2px 8px #0001;
+}
+
+h3{color:#123c69}
+
+input,select{
+width:100%;
+padding:12px;
+margin:7px 0 14px;
+border:1px solid #cbd5e1;
+border-radius:6px;
+font-size:15px;
+background:white;
+}
+
+button{
+padding:11px 16px;
+border:0;
+border-radius:6px;
+background:#123c69;
+color:white;
+font-weight:bold;
+cursor:pointer;
+margin:4px;
+}
+
+button:hover{opacity:.85}
+
+.delete{background:#dc2626}
+.edit{background:#d97706}
+
+.table-wrap{overflow-x:auto}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:750px;
+}
+
+th,td{
+border:1px solid #cbd5e1;
+padding:10px;
+text-align:center;
+}
+
+th{
+background:#123c69;
+color:white;
+}
+
+tr:nth-child(even){background:#f8fafc}
+
+#count{
+font-weight:bold;
+color:#123c69;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>CT SCHOOL MANAGEMENT SYSTEM</h2>
+<h3 style="color:white">TEACHER TIMETABLE ASSIGNMENT</h3>
+</header>
+
+<div class="card">
+
+<h3>Assign Teacher Timetable</h3>
+
+<label>Teacher ID</label>
+<input id="teacherId" placeholder="Enter Teacher ID">
+
+<label>Teacher Name</label>
+<input id="teacherName" placeholder="Enter Teacher Name">
+
+<label>Subject</label>
+<input id="subject" placeholder="Enter Subject Name">
+
+<label>Class</label>
+<select id="grade">
+<option value="">Select Class</option>
+</select>
+
+<label>Day</label>
+<select id="day">
+<option value="">Select Day</option>
+<option>Monday</option>
+<option>Tuesday</option>
+<option>Wednesday</option>
+<option>Thursday</option>
+<option>Friday</option>
+</select>
+
+<label>Period</label>
+<select id="period">
+<option value="">Select Period</option>
+<option value="1">Period 1</option>
+<option value="2">Period 2</option>
+<option value="3">Period 3</option>
+<option value="4">Period 4</option>
+<option value="5">Period 5</option>
+<option value="6">Period 6</option>
+</select>
+
+<button onclick="saveAssignment()" id="saveBtn">
+Save Assignment
+</button>
+
+<button onclick="clearForm()" style="background:#64748b">
+Clear
+</button>
+
+<input type="hidden" id="editIndex" value="-1">
+
+</div>
+
+<div class="card">
+
+<h3>Teacher Timetable Records</h3>
+
+<input id="search" placeholder="Search Teacher, Class or Subject..." oninput="showAssignments()">
+
+<p id="count">Total Assignments: 0</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Teacher ID</th>
+<th>Teacher Name</th>
+<th>Subject</th>
+<th>Class</th>
+<th>Day</th>
+<th>Period</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="assignmentList"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+let assignments=JSON.parse(
+localStorage.getItem("ct_teacher_timetable")||"[]"
+);
+
+function loadClasses(){
+
+let grade=document.getElementById("grade");
+
+for(let g=1;g<=12;g++){
+
+let sections=["A","B","C","D"];
+
+if(g<=4) sections=["A","B","C","D","E","F"];
+
+sections.forEach(section=>{
+
+let option=document.createElement("option");
+
+option.value=g+section;
+option.textContent=g+section;
+
+grade.appendChild(option);
+
+});
+
+}
+
+}
+
+function saveAssignment(){
+
+let teacherId=document.getElementById("teacherId").value.trim();
+let teacherName=document.getElementById("teacherName").value.trim();
+let subject=document.getElementById("subject").value.trim();
+let grade=document.getElementById("grade").value;
+let day=document.getElementById("day").value;
+let period=document.getElementById("period").value;
+let editIndex=Number(document.getElementById("editIndex").value);
+
+if(!teacherId||!teacherName||!subject||!grade||!day||!period){
+alert("Please fill in all fields");
+return;
+}
+
+// Check teacher time conflict
+let conflict=assignments.some((a,i)=>
+a.teacherId.toLowerCase()===teacherId.toLowerCase() &&
+a.day===day &&
+a.period===period &&
+i!==editIndex
+);
+
+if(conflict){
+alert("This teacher already has an assignment at this time!");
+return;
+}
+
+// Check class time conflict
+let classConflict=assignments.some((a,i)=>
+a.grade===grade &&
+a.day===day &&
+a.period===period &&
+i!==editIndex
+);
+
+if(classConflict){
+alert("This class already has a teacher assigned at this time!");
+return;
+}
+
+let record={
+teacherId,
+teacherName,
+subject,
+grade,
+day,
+period
+};
+
+if(editIndex>=0){
+
+assignments[editIndex]=record;
+
+}else{
+
+assignments.push(record);
+
+}
+
+localStorage.setItem(
+"ct_teacher_timetable",
+JSON.stringify(assignments)
+);
+
+clearForm();
+showAssignments();
+
+alert("Assignment saved successfully!");
+
+}
+
+function showAssignments(){
+
+let list=document.getElementById("assignmentList");
+let search=document.getElementById("search").value.toLowerCase();
+
+list.innerHTML="";
+
+let filtered=assignments.filter(a=>
+a.teacherId.toLowerCase().includes(search)||
+a.teacherName.toLowerCase().includes(search)||
+a.subject.toLowerCase().includes(search)||
+a.grade.toLowerCase().includes(search)
+);
+
+filtered.forEach(a=>{
+
+let index=assignments.indexOf(a);
+
+let row=document.createElement("tr");
+
+row.innerHTML=`
+<td>${index+1}</td>
+<td>${escapeHTML(a.teacherId)}</td>
+<td>${escapeHTML(a.teacherName)}</td>
+<td>${escapeHTML(a.subject)}</td>
+<td>${escapeHTML(a.grade)}</td>
+<td>${escapeHTML(a.day)}</td>
+<td>${escapeHTML(a.period)}</td>
+<td>
+<button class="edit" onclick="editAssignment(${index})">Edit</button>
+<button class="delete" onclick="deleteAssignment(${index})">Delete</button>
+</td>
+`;
+
+list.appendChild(row);
+
+});
+
+document.getElementById("count").textContent=
+"Total Assignments: "+filtered.length;
+
+}
+
+function escapeHTML(value){
+
+return String(value).replace(/[&<>"']/g,function(c){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c];
+});
+
+}
+
+function editAssignment(index){
+
+let a=assignments[index];
+
+document.getElementById("teacherId").value=a.teacherId;
+document.getElementById("teacherName").value=a.teacherName;
+document.getElementById("subject").value=a.subject;
+document.getElementById("grade").value=a.grade;
+document.getElementById("day").value=a.day;
+document.getElementById("period").value=a.period;
+
+document.getElementById("editIndex").value=index;
+
+document.getElementById("saveBtn").textContent="Update Assignment";
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+function deleteAssignment(index){
+
+if(confirm("Are you sure you want to delete this assignment?")){
+
+assignments.splice(index,1);
+
+localStorage.setItem(
+"ct_teacher_timetable",
+JSON.stringify(assignments)
+);
+
+showAssignments();
+
+}
+
+}
+
+function clearForm(){
+
+document.getElementById("teacherId").value="";
+document.getElementById("teacherName").value="";
+document.getElementById("subject").value="";
+document.getElementById("grade").value="";
+document.getElementById("day").value="";
+document.getElementById("period").value="";
+document.getElementById("editIndex").value="-1";
+
+document.getElementById("saveBtn").textContent="Save Assignment";
+
+}
+
+loadClasses();
+showAssignments();
+
+</script>
+
+</body>
+</html>
