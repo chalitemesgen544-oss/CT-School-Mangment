@@ -1,3 +1,4 @@
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,97 +8,403 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;margin:0;background:#f1f5fb;color:#183153}
-header{background:#0755a5;color:white;padding:20px;text-align:center}
-main{padding:16px;max-width:1100px;margin:auto}
+header{background:#0755a5;color:white;padding:18px;text-align:center}
+main{padding:15px;max-width:1100px;margin:auto}
 .card{background:white;padding:16px;margin:12px 0;border-radius:10px}
-input,select,button{padding:11px;margin:5px;border:1px solid #ccc;border-radius:6px}
+input,select,button{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:6px;font-size:15px}
 button{background:#0755a5;color:white;border:0;cursor:pointer}
-table{width:100%;border-collapse:collapse;background:white}
+.delete{background:#c62828}
+.edit{background:#e69a16}
+.cancel{background:#64748b}
+.assignment{background:#e0f2fe;padding:10px;margin:8px 0;border-radius:7px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:white;min-width:750px}
 th,td{padding:10px;border:1px solid #ddd;text-align:left}
 th{background:#0755a5;color:white}
-.table-wrap{overflow-x:auto}
-.delete{background:#c62828}
+.small{width:auto;padding:7px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>CT SCHOOL MANAGEMENT SYSTEM</h1>
-<h2>Teacher Management</h2>
+<h2>TEACHER MANAGEMENT</h2>
 </header>
+
 <main>
+
 <div class="card">
 <h3>Register New Teacher</h3>
+
 <form id="teacherForm">
+
+<label>Teacher ID</label>
 <input id="tid" placeholder="Teacher ID" required>
+
+<label>Full Name</label>
 <input id="name" placeholder="Full Name" required>
+
+<label>Gender</label>
 <select id="gender" required>
-<option value="">Gender</option>
-<option>Male</option><option>Female</option>
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
 </select>
+
+<label>Department</label>
 <input id="department" placeholder="Department" required>
+
+<label>Phone Number</label>
 <input id="phone" placeholder="Phone Number">
-<button type="submit">Save Teacher</button>
+
+<hr>
+
+<h3>Assign Class and Subject</h3>
+
+<label>Select Class</label>
+<select id="classSelect" onchange="loadSubjects()">
+<option value="">Select Class</option>
+</select>
+
+<label>Select Subject</label>
+<select id="subjectSelect">
+<option value="">Select Subject</option>
+</select>
+
+<button type="button" onclick="addAssignment()">
+Add Class and Subject
+</button>
+
+<div id="assignmentList"></div>
+
+<button type="submit" id="saveButton">Save Teacher</button>
+<button type="button" class="cancel" id="cancelButton"
+onclick="cancelEdit()" style="display:none">Cancel Edit</button>
+
 </form>
 </div>
+
 <div class="card">
 <h3>Teacher Records</h3>
-<input id="search" placeholder="Search teacher..." oninput="showTeachers()">
+
+<input id="search" placeholder="Search teacher..."
+oninput="showTeachers()">
+
 <p id="count">Total Teachers: 0</p>
+
 <div class="table-wrap">
 <table>
-<thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Department</th><th>Phone</th><th>Action</th></tr></thead>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Gender</th>
+<th>Department</th>
+<th>Phone</th>
+<th>Class and Subject</th>
+<th>Action</th>
+</tr>
+</thead>
 <tbody id="records"></tbody>
 </table>
 </div>
 </div>
+
 <a href="index.html">Back to Home</a>
+
 </main>
+
 <script>
+
 let teachers=JSON.parse(localStorage.getItem("ct_teachers")||"[]");
-function showTeachers(){
-let q=document.getElementById("search").value.toLowerCase();
-let list=teachers.filter(t=>(t.name+" "+t.id+" "+t.department).toLowerCase().includes(q));
-document.getElementById("count").textContent="Total Teachers: "+teachers.length;
-document.getElementById("records").innerHTML=list.map(t=>
-`<tr><td>${t.id}</td><td>${t.name}</td><td>${t.gender}</td><td>${t.department}</td><td>${t.phone}</td><td><button onclick="editTeacher('${t.id}')">Edit</button> <button class="delete" onclick="removeTeacher('${t.id}')">Delete</button></td></tr>`
-).join("");
+let subjects=JSON.parse(localStorage.getItem("ct_subjects")||"[]");
+
+let assignments=[];
+let editingId=null;
+
+// LOAD CLASSES
+function loadClasses(){
+
+let select=document.getElementById("classSelect");
+
+for(let i=1;i<=12;i++){
+for(let j=0;j<6;j++){
+
+let section="ABCDEF"[j];
+let cls=i+section;
+
+let option=document.createElement("option");
+option.value=cls;
+option.textContent=cls;
+
+select.appendChild(option);
+
 }
+}
+
+}
+
+// LOAD SUBJECTS FOR SELECTED CLASS
+function loadSubjects(){
+
+let cls=document.getElementById("classSelect").value;
+let select=document.getElementById("subjectSelect");
+
+select.innerHTML='<option value="">Select Subject</option>';
+
+subjects=JSON.parse(localStorage.getItem("ct_subjects")||"[]");
+
+let filtered=subjects.filter(s=>s.grade===cls);
+
+filtered.forEach(s=>{
+
+let option=document.createElement("option");
+option.value=s.name;
+option.textContent=s.name+(s.code?" ("+s.code+")":"");
+
+select.appendChild(option);
+
+});
+
+}
+
+// ADD ASSIGNMENT
+function addAssignment(){
+
+let cls=document.getElementById("classSelect").value;
+let subject=document.getElementById("subjectSelect").value;
+
+if(!cls||!subject){
+alert("Please select class and subject.");
+return;
+}
+
+let exists=assignments.some(a=>
+a.className===cls && a.subject===subject
+);
+
+if(exists){
+alert("This assignment already exists.");
+return;
+}
+
+assignments.push({
+className:cls,
+subject:subject
+});
+
+showAssignments();
+
+document.getElementById("classSelect").value="";
+document.getElementById("subjectSelect").innerHTML=
+'<option value="">Select Subject</option>';
+
+}
+
+// DISPLAY ASSIGNMENTS
+function showAssignments(){
+
+let list=document.getElementById("assignmentList");
+list.innerHTML="";
+
+assignments.forEach((a,index)=>{
+
+let div=document.createElement("div");
+div.className="assignment";
+
+let text=document.createElement("span");
+text.textContent=a.className+" - "+a.subject;
+
+let btn=document.createElement("button");
+btn.type="button";
+btn.className="delete small";
+btn.textContent="Remove";
+
+btn.onclick=function(){
+assignments.splice(index,1);
+showAssignments();
+};
+
+div.appendChild(text);
+div.appendChild(btn);
+list.appendChild(div);
+
+});
+
+}
+
+// SAVE TEACHER
 document.getElementById("teacherForm").addEventListener("submit",function(e){
+
 e.preventDefault();
+
 let id=document.getElementById("tid").value.trim();
-if(teachers.some(t=>t.id===id)){alert("Teacher ID already exists");return;}
-teachers.push({
+
+if(!id){
+alert("Enter Teacher ID.");
+return;
+}
+
+let existing=teachers.find(t=>t.id===id);
+
+if(editingId===null && existing){
+alert("Teacher ID already exists.");
+return;
+}
+
+if(assignments.length===0){
+alert("Please assign at least one class and subject.");
+return;
+}
+
+let data={
 id:id,
 name:document.getElementById("name").value.trim(),
 gender:document.getElementById("gender").value,
 department:document.getElementById("department").value.trim(),
-phone:document.getElementById("phone").value.trim()
-});
+phone:document.getElementById("phone").value.trim(),
+assignments:assignments
+};
+
+if(editingId!==null){
+
+let index=teachers.findIndex(t=>t.id===editingId);
+
+if(index!==-1){
+teachers[index]=data;
+}
+
+alert("Teacher updated successfully!");
+
+}else{
+
+teachers.push(data);
+alert("Teacher saved successfully!");
+
+}
+
 localStorage.setItem("ct_teachers",JSON.stringify(teachers));
-this.reset();showTeachers();
-});
-function removeTeacher(id){
-if(confirm("Delete this teacher?")){
-teachers=teachers.filter(t=>t.id!==id);
-localStorage.setItem("ct_teachers",JSON.stringify(teachers));
+
+cancelEdit();
 showTeachers();
-}}
+
+});
+
+// SHOW TEACHERS
+function showTeachers(){
+
+let q=document.getElementById("search").value.toLowerCase();
+
+let list=teachers.filter(t=>
+(t.name+" "+t.id+" "+t.department).toLowerCase().includes(q)
+);
+
+document.getElementById("count").textContent=
+"Total Teachers: "+teachers.length;
+
+let tbody=document.getElementById("records");
+tbody.innerHTML="";
+
+list.forEach(t=>{
+
+let assignmentsText=(t.assignments||[])
+.map(a=>a.className+" - "+a.subject)
+.join(", ");
+
+let tr=document.createElement("tr");
+
+[
+t.id,t.name,t.gender,t.department,t.phone,assignmentsText
+].forEach(value=>{
+
+let td=document.createElement("td");
+td.textContent=value||"";
+tr.appendChild(td);
+
+});
+
+let action=document.createElement("td");
+
+let edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="Edit";
+edit.onclick=()=>editTeacher(t.id);
+
+let del=document.createElement("button");
+del.className="delete";
+del.textContent="Delete";
+del.onclick=()=>removeTeacher(t.id);
+
+action.appendChild(edit);
+action.appendChild(del);
+tr.appendChild(action);
+
+tbody.appendChild(tr);
+
+});
+
+}
+
+// EDIT TEACHER
 function editTeacher(id){
+
 let t=teachers.find(x=>x.id===id);
 if(!t)return;
-let name=prompt("Enter teacher full name:",t.name);
-if(name===null)return;
-let department=prompt("Enter department:",t.department);
-if(department===null)return;
-let phone=prompt("Enter phone number:",t.phone);
-if(phone===null)return;
-t.name=name.trim();
-t.department=department.trim();
-t.phone=phone.trim();
-localStorage.setItem("ct_teachers",JSON.stringify(teachers));
-showTeachers();
+
+editingId=id;
+
+document.getElementById("tid").value=t.id;
+document.getElementById("name").value=t.name;
+document.getElementById("gender").value=t.gender;
+document.getElementById("department").value=t.department;
+document.getElementById("phone").value=t.phone;
+
+assignments=(t.assignments||[]).map(a=>({...a}));
+
+showAssignments();
+
+document.getElementById("saveButton").textContent="Update Teacher";
+document.getElementById("cancelButton").style.display="block";
+
+window.scrollTo(0,0);
+
 }
+
+// DELETE TEACHER
+function removeTeacher(id){
+
+if(!confirm("Delete this teacher?"))return;
+
+teachers=teachers.filter(t=>t.id!==id);
+
+localStorage.setItem("ct_teachers",JSON.stringify(teachers));
+
 showTeachers();
+
+}
+
+// CANCEL EDIT
+function cancelEdit(){
+
+document.getElementById("teacherForm").reset();
+
+editingId=null;
+assignments=[];
+
+document.getElementById("assignmentList").innerHTML="";
+document.getElementById("subjectSelect").innerHTML=
+'<option value="">Select Subject</option>';
+
+document.getElementById("saveButton").textContent="Save Teacher";
+document.getElementById("cancelButton").style.display="none";
+
+}
+
+// START
+loadClasses();
+showTeachers();
+
 </script>
+
 </body>
 </html>
