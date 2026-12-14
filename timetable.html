@@ -959,6 +959,7 @@ tbody.innerHTML='<tr><td colspan="5">No assignments yet.</td></tr>';
  }
 
 
+ 
 function addNewAssignmentToTimetable(task){
 
 let current=[];
@@ -982,6 +983,18 @@ if(!Number.isInteger(count)||count<1||count>30){
 alert("Invalid weekly allocation.");
 return false;
 }
+
+// COUNT EXISTING LESSONS
+let existingCount=current.filter(x=>
+String(x.teacherId)===String(task.teacherId) &&
+String(x.className).toLowerCase()===String(task.className).toLowerCase() &&
+String(x.subject).toLowerCase()===String(task.subject).toLowerCase()
+).length;
+
+// ADD ONLY THE MISSING PERIODS
+let remaining=count-existingCount;
+
+if(remaining<=0)return true;
 
 function tryPlace(strict){
 
@@ -1009,7 +1022,7 @@ String(x.subject).toLowerCase()+"|"+x.day
 });
 
 let newTasks=Array.from(
-{length:count},
+{length:remaining},
 ()=>({...task})
 );
 
@@ -1103,6 +1116,7 @@ return false;
 }
 
 }
+
 
 // ADD ASSIGNMENT
  
