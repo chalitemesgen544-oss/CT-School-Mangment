@@ -157,27 +157,35 @@ let subjects = JSON.parse(
 
 let editId = null;
 
-// CREATE GRADE OPTIONS
+ 
+// CREATE GRADE AND CLASS OPTIONS
 function loadGrades() {
 
     let gradeSelect = document.getElementById("subjectClass");
     let filterSelect = document.getElementById("filterClass");
 
+    let sections = ["A", "B", "C", "D", "E", "F"];
+
     for (let i = 1; i <= 12; i++) {
 
-        let option = document.createElement("option");
-        option.value = "Grade " + i;
-        option.textContent = "Grade " + i;
+        sections.forEach(section => {
 
-        gradeSelect.appendChild(option);
+            let className = i + section;
 
-        let filterOption = document.createElement("option");
-        filterOption.value = "Grade " + i;
-        filterOption.textContent = "Grade " + i;
+            let option = document.createElement("option");
+            option.value = className;
+            option.textContent = className;
+            gradeSelect.appendChild(option);
 
-        filterSelect.appendChild(filterOption);
+            let filterOption = document.createElement("option");
+            filterOption.value = className;
+            filterOption.textContent = className;
+            filterSelect.appendChild(filterOption);
+
+        });
     }
 }
+
 
 // SAVE SUBJECT
 function saveSubject() {
