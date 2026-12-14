@@ -915,7 +915,7 @@ renderTeacherAssignments();
 
 
 // SHOW ASSIGNMENTS
-function renderTeacherAssignments(){
+ function renderTeacherAssignments(){
 
 let tbody=document.getElementById("assignmentRecords");
 tbody.innerHTML="";
@@ -932,13 +932,20 @@ tr.appendChild(td);
 });
 
 let action=document.createElement("td");
-let del=document.createElement("button");
 
+let edit=document.createElement("button");
+edit.textContent="Edit";
+edit.className="green";
+edit.onclick=()=>editTeacherAssignment(t.id,index);
+
+let del=document.createElement("button");
 del.textContent="Remove";
 del.className="red";
 del.onclick=()=>removeTeacherAssignment(t.id,index);
 
+action.appendChild(edit);
 action.appendChild(del);
+
 tr.appendChild(action);
 tbody.appendChild(tr);
 
@@ -949,7 +956,7 @@ if(tbody.children.length===0){
 tbody.innerHTML='<tr><td colspan="5">No assignments yet.</td></tr>';
 }
 
-}
+ }
 
 
 // ADD ASSIGNMENT
@@ -1037,6 +1044,65 @@ return;
 loadTeachers();
 
 alert("Assignment removed successfully.");
+
+}
+ // EDIT TEACHER ASSIGNMENT
+function editTeacherAssignment(teacherId,index){
+
+let teacher=teachers.find(t=>String(t.id)===String(teacherId));
+
+if(!teacher||!teacher.assignments[index])return;
+
+let assignment=teacher.assignments[index];
+
+let cls=prompt("Enter Class:",assignment.className);
+if(cls===null)return;
+
+let subject=prompt("Enter Subject:",assignment.subject);
+if(subject===null)return;
+
+let code=prompt("Enter Subject Code:",assignment.code||"");
+if(code===null)return;
+
+cls=cls.trim();
+subject=subject.trim();
+code=code.trim();
+
+if(!cls||!subject){
+alert("Class and Subject are required.");
+return;
+}
+
+let duplicate=teacher.assignments.some((a,i)=>
+i!==index &&
+String(a.className).toLowerCase()===cls.toLowerCase() &&
+String(a.subject).toLowerCase()===subject.toLowerCase()
+);
+
+if(duplicate){
+alert("This assignment already exists.");
+return;
+}
+
+let oldAssignment={...assignment};
+
+teacher.assignments[index]={
+className:cls,
+subject:subject,
+code:code
+};
+
+try{
+localStorage.setItem("ct_teachers",JSON.stringify(teachers));
+}catch(error){
+teacher.assignments[index]=oldAssignment;
+alert("Could not save changes.");
+return;
+}
+
+loadTeachers();
+
+alert("Assignment updated successfully!");
 
 }
 
