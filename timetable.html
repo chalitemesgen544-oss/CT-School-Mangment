@@ -123,16 +123,54 @@ th{background:#ddd;color:black}
 Refresh Teacher Data
 </button>
 
+
 <p id="teacherCount">Total Teachers: 0</p>
 <p id="assignmentCount">Total Assignments: 0</p>
 </div>
+
+<div class="card no-print">
+<h3>Teacher, Class and Subject Assignment</h3>
+
+<label>Select Teacher</label>
+<select id="assignTeacher">
+<option value="">Select Teacher</option>
+</select>
+
+<label>Select or Enter Grade and Class</label>
+<input id="assignClass" list="assignClassOptions" placeholder="Example: 1A, 2B, 12D">
+<datalist id="assignClassOptions"></datalist>
+
+<label>Subject Name</label>
+<input id="assignSubject" list="assignSubjectOptions" placeholder="Enter Subject">
+<datalist id="assignSubjectOptions"></datalist>
+
+<label>Subject Code (Optional)</label>
+<input id="assignCode" placeholder="Subject Code">
+
+<button type="button" class="green" onclick="addTeacherAssignment()">
+Add Assignment
+</button>
+
+<h3>Current Assignments</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Teacher</th>
+<th>Class</th>
+<th>Subject</th>
+<th>Code</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="assignmentRecords"></tbody>
+</table>
+</div>
 </div>
 
-<!-- Koodii haaraa asitti galchi -->
-
-<div class="card no-print">
 <div class="card no-print">
 <h3>Weekly Subject Allocation</h3>
+ 
 
 <p class="info">
 Set how many periods each subject should have per week.
