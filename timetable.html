@@ -1,1 +1,825 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Timetable Management</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+font-family:Arial,sans-serif;
+margin:0;
+background:#f1f5fb;
+color:#183153
+}
+header{
+background:#0755a5;
+color:white;
+padding:18px;
+text-align:center
+}
+main{padding:15px;max-width:1200px;margin:auto}
+.card{
+background:white;
+padding:16px;
+margin:12px 0;
+border-radius:10px
+}
+input,select,button{
+width:100%;
+padding:11px;
+margin:5px 0;
+border:1px solid #ccc;
+border-radius:6px;
+font-size:15px
+}
+button{
+background:#0755a5;
+color:white;
+border:0;
+cursor:pointer
+}
+.green{background:#16803c}
+.orange{background:#e69a16}
+.red{background:#c62828}
+.info{
+background:#e0f2fe;
+padding:12px;
+border-radius:7px;
+margin:10px 0
+}
+.table-wrap{overflow-x:auto}
+table{
+width:100%;
+border-collapse:collapse;
+min-width:800px
+}
+th,td{
+border:1px solid #ddd;
+padding:9px;
+text-align:center
+}
+th{background:#0755a5;color:white}
+.lesson{
+background:#e0f2fe;
+border-radius:5px;
+padding:5px;
+margin:2px;
+font-size:13px
+}
+.lesson strong{display:block}
+.break{
+background:#fff3cd;
+font-weight:bold
+}
+.class-title{
+background:#0755a5;
+color:white;
+padding:10px;
+border-radius:6px;
+margin-top:20px
+}
+.small{font-size:12px;color:#475569}
+@media print{
+header{background:white;color:black}
+.no-print{display:none!important}
+body{background:white}
+.card{box-shadow:none}
+.class-title{background:#ddd;color:black}
+table{min-width:0}
+th{background:#ddd;color:black}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>CT SCHOOL MANAGEMENT SYSTEM</h1>
+<h2>TIMETABLE MANAGEMENT</h2>
+</header>
+
+<main>
+
+<div class="card no-print">
+<h3>Timetable Settings</h3>
+
+<div class="info">
+<strong>School Timetable Rules</strong>
+<p>Working Days: Monday – Friday</p>
+<p>Periods per Day: 6</p>
+<p>Period Duration: 40 Minutes</p>
+<p>Break: 15 Minutes after Period 3</p>
+</div>
+
+<label>Select Class</label>
+<select id="classFilter" onchange="showTimetable()">
+<option value="">All Classes</option>
+</select>
+
+<button onclick="loadTeachers()" class="orange">
+Refresh Teacher Data
+</button>
+
+<p id="teacherCount">Total Teachers: 0</p>
+<p id="assignmentCount">Total Assignments: 0</p>
+</div>
+
+<div class="card no-print">
+<h3>Weekly Subject Allocation</h3>
+
+<p class="info">
+Set how many periods each subject should have per week.
+Default is 4 periods. You can change it.
+</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Teacher</th>
+<th>Class</th>
+<th>Subject</th>
+<th>Periods Per Week</th>
+</tr>
+</thead>
+<tbody id="loadRecords"></tbody>
+</table>
+</div>
+
+<button class="green" onclick="saveLoads()">
+Save Weekly Allocation
+</button>
+
+</div>
+
+<div class="card no-print">
+<h3>Automatic Timetable Generator</h3>
+
+<p>
+The system will automatically arrange subjects and teachers
+without assigning one teacher to two classes at the same time.
+</p>
+
+<button class="green" onclick="generateTimetable()">
+GENERATE TIMETABLE
+</button>
+
+<button class="red" onclick="clearTimetable()">
+Clear Timetable
+</button>
+
+<button class="orange" onclick="window.print()">
+Print Timetable
+</button>
+
+<p id="status"></p>
+</div>
+
+<div class="card">
+<h3>CT WEEKLY TIMETABLE</h3>
+<div id="timetableResult">
+<p>No timetable generated yet.</p>
+</div>
+</div>
+
+<a href="index.html" class="no-print">Back to Home</a>
+
+</main>
+
+<script>
+
+let teachers=[];
+let assignments=[];
+let timetable=[];
+let loads={};
+
+const days=[
+"Monday",
+"Tuesday",
+"Wednesday",
+"Thursday",
+"Friday"
+];
+
+const periods=[1,2,3,4,5,6];
+
+// SAFE TEXT
+function esc(value){
+return String(value??"").replace(/[&<>"']/g,function(c){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c];
+});
+}
+
+// LOAD TEACHERS
+function loadTeachers(){
+
+try{
+
+teachers=JSON.parse(
+localStorage.getItem("ct_teachers")||"[]"
+);
+
+if(!Array.isArray(teachers))teachers=[];
+
+}catch(error){
+teachers=[];
+}
+
+assignments=[];
+
+teachers.forEach(t=>{
+
+(t.assignments||[]).forEach(a=>{
+
+if(!a.className||!a.subject)return;
+
+assignments.push({
+teacherId:String(t.id),
+teacherName:t.name||"",
+className:String(a.className),
+subject:String(a.subject),
+code:a.code||""
+});
+
+});
+
+});
+
+loadLoads();
+
+document.getElementById("teacherCount").textContent=
+"Total Teachers: "+teachers.length;
+
+document.getElementById("assignmentCount").textContent=
+"Total Assignments: "+assignments.length;
+
+showClasses();
+showLoadRecords();
+showTimetable();
+
+}
+
+// UNIQUE CLASS LIST
+function getClasses(){
+
+return [...new Set(
+assignments.map(a=>a.className)
+)].sort((a,b)=>
+a.localeCompare(b,undefined,{numeric:true})
+);
+
+}
+
+// LOAD CLASS FILTER
+function showClasses(){
+
+let select=document.getElementById("classFilter");
+let old=select.value;
+
+select.innerHTML='<option value="">All Classes</option>';
+
+getClasses().forEach(cls=>{
+
+let option=document.createElement("option");
+option.value=cls;
+option.textContent=cls;
+select.appendChild(option);
+
+});
+
+if(getClasses().includes(old)){
+select.value=old;
+}
+
+}
+
+// ASSIGNMENT KEY
+function getKey(a){
+return JSON.stringify([
+a.teacherId,
+a.className,
+a.subject
+]);
+}
+
+// LOAD WEEKLY PERIOD SETTINGS
+function loadLoads(){
+
+try{
+loads=JSON.parse(
+localStorage.getItem("ct_timetable_loads")||"{}"
+);
+
+if(!loads||typeof loads!=="object"||Array.isArray(loads)){
+loads={};
+}
+
+}catch(error){
+loads={};
+}
+
+}
+
+// DISPLAY WEEKLY ALLOCATION
+function showLoadRecords(){
+
+let tbody=document.getElementById("loadRecords");
+tbody.innerHTML="";
+
+if(assignments.length===0){
+
+tbody.innerHTML=
+'<tr><td colspan="4">No teacher assignments found.</td></tr>';
+
+return;
+}
+
+assignments.forEach((a,index)=>{
+
+let key=getKey(a);
+let value=loads[key]??4;
+
+let tr=document.createElement("tr");
+
+tr.innerHTML=`
+<td>${esc(a.teacherName)}</td>
+<td>${esc(a.className)}</td>
+<td>${esc(a.subject)}</td>
+<td>
+<input type="number"
+min="1"
+max="30"
+value="${esc(value)}"
+data-index="${index}"
+class="weeklyLoad">
+</td>
+`;
+
+tbody.appendChild(tr);
+
+});
+
+}
+
+// SAVE WEEKLY ALLOCATION
+function saveLoads(){
+
+let inputs=document.querySelectorAll(".weeklyLoad");
+
+let newLoads={};
+
+for(let i=0;i<inputs.length;i++){
+
+let value=Number(inputs[i].value);
+
+if(!Number.isInteger(value)||value<1||value>30){
+
+alert("Please enter a number between 1 and 30.");
+return;
+
+}
+
+let a=assignments[Number(inputs[i].dataset.index)];
+
+newLoads[getKey(a)]=value;
+
+}
+
+loads=newLoads;
+
+try{
+
+localStorage.setItem(
+"ct_timetable_loads",
+JSON.stringify(loads)
+);
+
+alert("Weekly allocation saved successfully!");
+
+}catch(error){
+
+alert("Could not save weekly allocation.");
+
+}
+
+}
+
+// SHUFFLE
+function shuffle(array){
+
+let result=[...array];
+
+for(let i=result.length-1;i>0;i--){
+
+let j=Math.floor(Math.random()*(i+1));
+
+[result[i],result[j]]=[result[j],result[i]];
+
+}
+
+return result;
+
+}
+
+// CHECK TEACHER AND CLASS CONFLICT
+function generateAttempt(tasks,strict){
+
+let schedule=[];
+let classBusy=new Set();
+let teacherBusy=new Set();
+let subjectDayBusy=new Set();
+
+let teacherLoads={};
+let classLoads={};
+
+tasks.forEach(t=>{
+
+teacherLoads[t.teacherId]=
+(teacherLoads[t.teacherId]||0)+1;
+
+classLoads[t.className]=
+(classLoads[t.className]||0)+1;
+
+});
+
+for(let task of tasks){
+
+let candidates=shuffle(
+Array.from({length:30},(_,i)=>i)
+);
+
+let chosen=-1;
+
+for(let slot of candidates){
+
+let day=Math.floor(slot/6);
+let period=slot%6;
+
+let classKey=task.className+"|"+slot;
+let teacherKey=task.teacherId+"|"+slot;
+
+let subjectKey=
+task.className+"|"+
+task.subject.toLowerCase()+"|"+day;
+
+if(classBusy.has(classKey))continue;
+
+if(teacherBusy.has(teacherKey))continue;
+
+if(strict && subjectDayBusy.has(subjectKey))continue;
+
+chosen=slot;
+break;
+
+}
+
+if(chosen===-1)return null;
+
+let day=Math.floor(chosen/6);
+let period=chosen%6;
+
+classBusy.add(task.className+"|"+chosen);
+
+teacherBusy.add(task.teacherId+"|"+chosen);
+
+subjectDayBusy.add(
+task.className+"|"+
+task.subject.toLowerCase()+"|"+day
+);
+
+schedule.push({
+className:task.className,
+subject:task.subject,
+code:task.code,
+teacherId:task.teacherId,
+teacherName:task.teacherName,
+day:day,
+period:period
+});
+
+}
+
+return schedule;
+
+}
+
+// GENERATE AUTOMATIC TIMETABLE
+function generateTimetable(){
+
+loadTeachers();
+
+if(assignments.length===0){
+
+alert("Please register teachers and assign classes and subjects first.");
+return;
+
+}
+
+// CHECK DUPLICATE CLASS-SUBJECT
+let seen=new Set();
+
+for(let a of assignments){
+
+let key=a.className.toLowerCase()+"|"+a.subject.toLowerCase();
+
+if(seen.has(key)){
+
+alert(
+"Duplicate subject assignment found for class "+
+a.className+": "+a.subject+
+". Please check Teacher Management."
+);
+
+return;
+
+}
+
+seen.add(key);
+
+}
+
+// CREATE LESSONS
+let tasks=[];
+let classTotals={};
+let teacherTotals={};
+
+assignments.forEach(a=>{
+
+let count=Number(loads[getKey(a)]??4);
+
+if(!Number.isInteger(count)||count<1||count>30){
+
+alert("Invalid weekly allocation.");
+return;
+
+}
+
+classTotals[a.className]=
+(classTotals[a.className]||0)+count;
+
+teacherTotals[a.teacherId]=
+(teacherTotals[a.teacherId]||0)+count;
+
+for(let i=0;i<count;i++){
+
+tasks.push({...a});
+
+}
+
+});
+
+if(tasks.length===0)return;
+
+// CHECK CLASS CAPACITY
+for(let cls in classTotals){
+
+if(classTotals[cls]>30){
+
+alert(
+"Class "+cls+
+" has more than 30 weekly periods. Reduce its subject allocations."
+);
+
+return;
+
+}
+
+}
+
+// CHECK TEACHER CAPACITY
+for(let id in teacherTotals){
+
+if(teacherTotals[id]>30){
+
+let t=teachers.find(x=>String(x.id)===id);
+
+alert(
+"Teacher "+(t?t.name:id)+
+" has more than 30 weekly periods. Reduce the allocation."
+);
+
+return;
+
+}
+
+}
+
+// PRIORITIZE BUSY TEACHERS AND CLASSES
+let result=null;
+
+for(let attempt=0;attempt<400;attempt++){
+
+let ordered=shuffle(tasks).sort((a,b)=>{
+
+let scoreA=
+(teacherTotals[a.teacherId]||0)*2+
+(classTotals[a.className]||0);
+
+let scoreB=
+(teacherTotals[b.teacherId]||0)*2+
+(classTotals[b.className]||0);
+
+return scoreB-scoreA;
+
+});
+
+result=generateAttempt(ordered,true);
+
+if(result)break;
+
+}
+
+// SECOND ATTEMPT: ALLOW SAME SUBJECT TWICE PER DAY
+if(!result){
+
+for(let attempt=0;attempt<400;attempt++){
+
+let ordered=shuffle(tasks).sort((a,b)=>{
+
+let scoreA=
+(teacherTotals[a.teacherId]||0)*2+
+(classTotals[a.className]||0);
+
+let scoreB=
+(teacherTotals[b.teacherId]||0)*2+
+(classTotals[b.className]||0);
+
+return scoreB-scoreA;
+
+});
+
+result=generateAttempt(ordered,false);
+
+if(result)break;
+
+}
+
+}
+
+if(!result){
+
+alert(
+"Automatic timetable could not be completed. Please reduce weekly periods or check teacher assignments."
+);
+
+return;
+
+}
+
+timetable=result;
+
+try{
+
+localStorage.setItem(
+"ct_timetable",
+JSON.stringify(timetable)
+);
+
+}catch(error){
+
+alert("Could not save timetable.");
+return;
+
+}
+
+document.getElementById("status").textContent=
+"Timetable generated and saved successfully!";
+
+showTimetable();
+
+alert("Timetable generated successfully!");
+
+}
+
+// DISPLAY TIMETABLE
+function showTimetable(){
+
+let result=document.getElementById("timetableResult");
+
+if(timetable.length===0){
+
+try{
+
+timetable=JSON.parse(
+localStorage.getItem("ct_timetable")||"[]"
+);
+
+if(!Array.isArray(timetable))timetable=[];
+
+}catch(error){
+timetable=[];
+}
+
+}
+
+if(timetable.length===0){
+
+result.innerHTML="<p>No timetable generated yet.</p>";
+return;
+
+}
+
+let filter=document.getElementById("classFilter").value;
+
+let classes=getClasses();
+
+if(filter)classes=classes.filter(c=>c===filter);
+
+let html="";
+
+classes.forEach(cls=>{
+
+html+=`<div class="class-title">CLASS ${esc(cls)}</div>`;
+
+html+=`<div class="table-wrap"><table>`;
+
+html+=`<thead><tr>
+<th>Day</th>
+<th>Period 1</th>
+<th>Period 2</th>
+<th>Period 3</th>
+<th>Break</th>
+<th>Period 4</th>
+<th>Period 5</th>
+<th>Period 6</th>
+</tr></thead><tbody>`;
+
+days.forEach((day,dayIndex)=>{
+
+html+=`<tr><th>${day}</th>`;
+
+for(let p=0;p<6;p++){
+
+if(p===3){
+
+html+=`<td class="break">15 MIN<br>BREAK</td>`;
+
+}
+
+let lesson=timetable.find(x=>
+x.className===cls&&
+x.day===dayIndex&&
+x.period===p
+);
+
+if(lesson){
+
+html+=`<td>
+<div class="lesson">
+<strong>${esc(lesson.subject)}</strong>
+${esc(lesson.teacherName)}
+</div>
+</td>`;
+
+}else{
+
+html+="<td>-</td>";
+
+}
+
+}
+
+html+="</tr>";
+
+});
+
+html+="</tbody></table></div>";
+
+});
+
+result.innerHTML=html;
+
+}
+
+// CLEAR TIMETABLE
+function clearTimetable(){
+
+if(!confirm("Are you sure you want to clear the timetable?"))return;
+
+timetable=[];
+
+localStorage.removeItem("ct_timetable");
+
+document.getElementById("status").textContent="Timetable cleared.";
+
+showTimetable();
+
+}
+
+// START
+loadTeachers();
+
+</script>
+
+</body>
+</html>
+
