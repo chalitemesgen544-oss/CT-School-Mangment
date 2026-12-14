@@ -126,7 +126,11 @@ Refresh Teacher Data
 <p id="teacherCount">Total Teachers: 0</p>
 <p id="assignmentCount">Total Assignments: 0</p>
 </div>
+</div>
 
+<!-- Koodii haaraa asitti galchi -->
+
+<div class="card no-print">
 <div class="card no-print">
 <h3>Weekly Subject Allocation</h3>
 
@@ -265,7 +269,7 @@ document.getElementById("assignmentCount").textContent=
 showClasses();
 showLoadRecords();
 showTimetable();
-
+refreshAssignmentOptions();
 }
 
 // UNIQUE CLASS LIST
@@ -819,6 +823,184 @@ html+="</tbody></table></div>";
 });
 
 result.innerHTML=html;
+
+}
+
+// TEACHER ASSIGNMENT OPTIONS
+function refreshAssignmentOptions(){
+
+let teacherSelect=document.getElementById("assignTeacher");
+let oldTeacher=teacherSelect.value;
+
+teacherSelect.innerHTML='<option value="">Select Teacher</option>';
+
+teachers.forEach(t=>{
+let option=document.createElement("option");
+option.value=String(t.id);
+option.textContent=t.name+" ("+t.id+")";
+teacherSelect.appendChild(option);
+});
+
+teacherSelect.value=oldTeacher;
+
+let classList=document.getElementById("assignClassOptions");
+classList.innerHTML="";
+
+for(let grade=1;grade<=12;grade++){
+["A","B","C","D"].forEach(section=>{
+let option=document.createElement("option");
+option.value=grade+section;
+classList.appendChild(option);
+});
+}
+
+let subjectList=document.getElementById("assignSubjectOptions");
+subjectList.innerHTML="";
+
+let savedSubjects=[];
+try{
+savedSubjects=JSON.parse(localStorage.getItem("ct_subjects")||"[]");
+}catch(e){
+savedSubjects=[];
+}
+
+let names=[...new Set(savedSubjects.map(s=>s.name).filter(Boolean))];
+
+names.forEach(name=>{
+let option=document.createElement("option");
+option.value=name;
+subjectList.appendChild(option);
+});
+
+renderTeacherAssignments();
+}
+
+
+// SHOW ASSIGNMENTS
+function renderTeacherAssignments(){
+
+let tbody=document.getElementById("assignmentRecords");
+tbody.innerHTML="";
+
+teachers.forEach(t=>{
+(t.assignments||[]).forEach((a,index)=>{
+
+let tr=document.createElement("tr");
+
+[t.name,a.className,a.subject,a.code||""].forEach(value=>{
+let td=document.createElement("td");
+td.textContent=value||"";
+tr.appendChild(td);
+});
+
+let action=document.createElement("td");
+let del=document.createElement("button");
+
+del.textContent="Remove";
+del.className="red";
+del.onclick=()=>removeTeacherAssignment(t.id,index);
+
+action.appendChild(del);
+tr.appendChild(action);
+tbody.appendChild(tr);
+
+});
+});
+
+if(tbody.children.length===0){
+tbody.innerHTML='<tr><td colspan="5">No assignments yet.</td></tr>';
+}
+
+}
+
+
+// ADD ASSIGNMENT
+function addTeacherAssignment(){
+
+let teacherId=document.getElementById("assignTeacher").value;
+let cls=document.getElementById("assignClass").value.trim();
+let subject=document.getElementById("assignSubject").value.trim();
+let code=document.getElementById("assignCode").value.trim();
+
+if(!teacherId||!cls||!subject){
+alert("Please select teacher and enter class and subject.");
+return;
+}
+
+let teacher=teachers.find(t=>String(t.id)===String(teacherId));
+
+if(!teacher){
+alert("Teacher not found.");
+return;
+}
+
+let duplicate=(teacher.assignments||[]).some(a=>
+String(a.className).toLowerCase()===cls.toLowerCase() &&
+String(a.subject).toLowerCase()===subject.toLowerCase()
+);
+
+if(duplicate){
+alert("This assignment already exists for this teacher.");
+return;
+}
+
+if(!Array.isArray(teacher.assignments)){
+teacher.assignments=[];
+}
+
+teacher.assignments.push({
+className:cls,
+subject:subject,
+code:code
+});
+
+try{
+localStorage.setItem("ct_teachers",JSON.stringify(teachers));
+}catch(error){
+teacher.assignments.pop();
+alert("Could not save assignment.");
+return;
+}
+
+timetable=[];
+localStorage.removeItem("ct_timetable");
+
+document.getElementById("assignClass").value="";
+document.getElementById("assignSubject").value="";
+document.getElementById("assignCode").value="";
+
+loadTeachers();
+
+alert("Assignment saved successfully in Teacher Management!");
+
+}
+
+
+// REMOVE ASSIGNMENT
+function removeTeacherAssignment(teacherId,index){
+
+if(!confirm("Remove this teacher assignment?"))return;
+
+let teacher=teachers.find(t=>String(t.id)===String(teacherId));
+
+if(!teacher||!teacher.assignments)return;
+
+let removed=teacher.assignments.splice(index,1)[0];
+
+try{
+localStorage.setItem("ct_teachers",JSON.stringify(teachers));
+}catch(error){
+teacher.assignments.splice(index,0,removed);
+alert("Could not remove assignment.");
+return;
+}
+
+timetable=[];
+localStorage.removeItem("ct_timetable");
+
+loadTeachers();
+
+alert("Assignment removed successfully.");
 
 }
 
