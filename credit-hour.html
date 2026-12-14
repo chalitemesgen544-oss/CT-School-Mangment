@@ -1,0 +1,408 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Credit Hour Management</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+font-family:Arial,sans-serif;
+margin:0;
+background:#f1f5fb;
+color:#183153;
+}
+
+header{
+background:#0755a5;
+color:white;
+padding:18px;
+text-align:center;
+}
+
+main{
+padding:15px;
+max-width:1100px;
+margin:auto;
+}
+
+.card{
+background:white;
+padding:16px;
+margin:12px 0;
+border-radius:10px;
+}
+
+input,select,button{
+width:100%;
+padding:11px;
+margin:6px 0 13px;
+border:1px solid #ccc;
+border-radius:6px;
+font-size:15px;
+}
+
+button{
+background:#0755a5;
+color:white;
+border:0;
+cursor:pointer;
+}
+
+.delete{background:#c62828}
+.edit{background:#e69a16}
+.cancel{background:#64748b}
+
+.table-wrap{overflow-x:auto}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:650px;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#0755a5;
+color:white;
+}
+
+#count{
+font-weight:bold;
+}
+
+.small{
+width:auto;
+padding:7px 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>CT SCHOOL MANAGEMENT SYSTEM</h2>
+<h3 style="color:white">CREDIT HOUR MANAGEMENT</h3>
+</header>
+
+<main>
+
+<div class="card">
+
+<h3>Assign Credit Hour</h3>
+
+<label>Select Class</label>
+<select id="grade" onchange="loadSubjects()">
+<option value="">Select Class</option>
+</select>
+
+<label>Select Subject</label>
+<select id="subject">
+<option value="">Select Subject</option>
+</select>
+
+<label>Credit Hour Per Week</label>
+<input type="number" id="credit"
+min="1" max="30"
+placeholder="Enter weekly credit hour">
+
+<button onclick="saveCredit()" id="saveBtn">
+Save Credit Hour
+</button>
+
+<button class="cancel" onclick="clearForm()">
+Clear
+</button>
+
+<input type="hidden" id="editIndex" value="-1">
+
+</div>
+
+<div class="card">
+
+<h3>Credit Hour Records</h3>
+
+<input id="search"
+placeholder="Search class or subject..."
+oninput="showCredits()">
+
+<p id="count">Total Records: 0</p>
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+<tr>
+<th>No</th>
+<th>Class</th>
+<th>Subject</th>
+<th>Credit Hour</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="creditList"></tbody>
+
+</table>
+
+</div>
+</div>
+
+<a href="index.html">Back to Home</a>
+
+</main>
+
+<script>
+
+let credits=JSON.parse(
+localStorage.getItem("ct_credit_hours")||"[]"
+);
+
+let subjects=JSON.parse(
+localStorage.getItem("ct_subjects")||"[]"
+);
+
+// LOAD CLASSES
+function loadClasses(){
+
+let select=document.getElementById("grade");
+
+for(let i=1;i<=12;i++){
+
+let sections=i<=4?
+["A","B","C","D","E","F"]:
+["A","B","C","D"];
+
+sections.forEach(s=>{
+
+let cls=i+s;
+
+let option=document.createElement("option");
+option.value=cls;
+option.textContent=cls;
+
+select.appendChild(option);
+
+});
+
+}
+
+}
+
+// LOAD SUBJECTS
+function loadSubjects(){
+
+let grade=document.getElementById("grade").value;
+
+let select=document.getElementById("subject");
+
+select.innerHTML=
+'<option value="">Select Subject</option>';
+
+subjects=JSON.parse(
+localStorage.getItem("ct_subjects")||"[]"
+);
+
+let filtered=subjects.filter(s=>s.grade===grade);
+
+filtered.forEach(s=>{
+
+let option=document.createElement("option");
+
+option.value=s.name;
+option.textContent=s.name;
+
+select.appendChild(option);
+
+});
+
+}
+
+// SAVE CREDIT
+function saveCredit(){
+
+let grade=document.getElementById("grade").value;
+let subject=document.getElementById("subject").value;
+let credit=Number(document.getElementById("credit").value);
+
+let editIndex=Number(
+document.getElementById("editIndex").value
+);
+
+if(!grade||!subject||!credit){
+alert("Please complete all fields.");
+return;
+}
+
+if(!Number.isInteger(credit)||credit<1||credit>30){
+alert("Credit Hour must be between 1 and 30.");
+return;
+}
+
+let exists=credits.some((c,i)=>
+c.grade===grade &&
+c.subject===subject &&
+i!==editIndex
+);
+
+if(exists){
+alert("This subject already has Credit Hour in this class.");
+return;
+}
+
+let record={
+grade:grade,
+subject:subject,
+credit:credit
+};
+
+if(editIndex>=0){
+
+credits[editIndex]=record;
+
+}else{
+
+credits.push(record);
+
+}
+
+localStorage.setItem(
+"ct_credit_hours",
+JSON.stringify(credits)
+);
+
+clearForm();
+showCredits();
+
+alert("Credit Hour saved successfully!");
+
+}
+
+// DISPLAY RECORDS
+function showCredits(){
+
+let list=document.getElementById("creditList");
+let q=document.getElementById("search").value.toLowerCase();
+
+list.innerHTML="";
+
+let filtered=credits.filter(c=>
+(c.grade+" "+c.subject).toLowerCase().includes(q)
+);
+
+filtered.forEach(c=>{
+
+let index=credits.indexOf(c);
+
+let tr=document.createElement("tr");
+
+let values=[
+index+1,
+c.grade,
+c.subject,
+c.credit
+];
+
+values.forEach(value=>{
+
+let td=document.createElement("td");
+td.textContent=value;
+tr.appendChild(td);
+
+});
+
+let action=document.createElement("td");
+
+let edit=document.createElement("button");
+edit.className="edit small";
+edit.textContent="Edit";
+edit.onclick=()=>editCredit(index);
+
+let del=document.createElement("button");
+del.className="delete small";
+del.textContent="Delete";
+del.onclick=()=>deleteCredit(index);
+
+action.appendChild(edit);
+action.appendChild(del);
+
+tr.appendChild(action);
+list.appendChild(tr);
+
+});
+
+document.getElementById("count").textContent=
+"Total Records: "+filtered.length;
+
+}
+
+// EDIT
+function editCredit(index){
+
+let c=credits[index];
+
+document.getElementById("grade").value=c.grade;
+
+loadSubjects();
+
+document.getElementById("subject").value=c.subject;
+document.getElementById("credit").value=c.credit;
+
+document.getElementById("editIndex").value=index;
+
+document.getElementById("saveBtn").textContent=
+"Update Credit Hour";
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+// DELETE
+function deleteCredit(index){
+
+if(!confirm("Delete this Credit Hour?"))return;
+
+credits.splice(index,1);
+
+localStorage.setItem(
+"ct_credit_hours",
+JSON.stringify(credits)
+);
+
+showCredits();
+
+}
+
+// CLEAR
+function clearForm(){
+
+document.getElementById("grade").value="";
+document.getElementById("subject").innerHTML=
+'<option value="">Select Subject</option>';
+
+document.getElementById("credit").value="";
+document.getElementById("editIndex").value="-1";
+
+document.getElementById("saveBtn").textContent=
+"Save Credit Hour";
+
+}
+
+// START
+loadClasses();
+showCredits();
+
+</script>
+
+</body>
+</html>
