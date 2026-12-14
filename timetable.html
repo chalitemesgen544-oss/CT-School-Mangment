@@ -959,7 +959,153 @@ tbody.innerHTML='<tr><td colspan="5">No assignments yet.</td></tr>';
  }
 
 
+function addNewAssignmentToTimetable(task){
+
+let current=[];
+
+try{
+current=JSON.parse(
+localStorage.getItem("ct_timetable")||"[]"
+);
+
+if(!Array.isArray(current))current=[];
+
+}catch(error){
+current=[];
+}
+
+if(current.length===0)return true;
+
+let count=Number(loads[getKey(task)]??4);
+
+if(!Number.isInteger(count)||count<1||count>30){
+alert("Invalid weekly allocation.");
+return false;
+}
+
+function tryPlace(strict){
+
+let schedule=current.map(x=>({...x}));
+
+let classBusy=new Set();
+let teacherBusy=new Set();
+let subjectDayBusy=new Set();
+
+schedule.forEach(x=>{
+
+classBusy.add(
+String(x.className).toLowerCase()+"|"+x.day+"|"+x.period
+);
+
+teacherBusy.add(
+String(x.teacherId)+"|"+x.day+"|"+x.period
+);
+
+subjectDayBusy.add(
+String(x.className).toLowerCase()+"|"+
+String(x.subject).toLowerCase()+"|"+x.day
+);
+
+});
+
+let newTasks=Array.from(
+{length:count},
+()=>({...task})
+);
+
+for(let item of shuffle(newTasks)){
+
+let candidates=shuffle(
+Array.from({length:30},(_,i)=>i)
+);
+
+let chosen=-1;
+
+for(let slot of candidates){
+
+let day=Math.floor(slot/6);
+let period=slot%6;
+
+let classKey=
+String(item.className).toLowerCase()+"|"+day+"|"+period;
+
+let teacherKey=
+String(item.teacherId)+"|"+day+"|"+period;
+
+let subjectKey=
+String(item.className).toLowerCase()+"|"+
+String(item.subject).toLowerCase()+"|"+day;
+
+if(classBusy.has(classKey))continue;
+if(teacherBusy.has(teacherKey))continue;
+if(strict&&subjectDayBusy.has(subjectKey))continue;
+
+chosen=slot;
+break;
+
+}
+
+if(chosen===-1)return null;
+
+let day=Math.floor(chosen/6);
+let period=chosen%6;
+
+classBusy.add(
+String(item.className).toLowerCase()+"|"+day+"|"+period
+);
+
+teacherBusy.add(
+String(item.teacherId)+"|"+day+"|"+period
+);
+
+subjectDayBusy.add(
+String(item.className).toLowerCase()+"|"+
+String(item.subject).toLowerCase()+"|"+day
+);
+
+schedule.push({
+className:item.className,
+subject:item.subject,
+code:item.code,
+teacherId:item.teacherId,
+teacherName:item.teacherName,
+day:day,
+period:period
+});
+
+}
+
+return schedule;
+
+}
+
+let result=tryPlace(true);
+
+if(!result)result=tryPlace(false);
+
+if(!result)return false;
+
+try{
+
+localStorage.setItem(
+"ct_timetable",
+JSON.stringify(result)
+);
+
+timetable=result;
+
+return true;
+
+}catch(error){
+
+return false;
+
+}
+
+}
+
 // ADD ASSIGNMENT
+ 
 function addTeacherAssignment(){
 
 let teacherId=document.getElementById("assignTeacher").value;
@@ -993,11 +1139,13 @@ if(!Array.isArray(teacher.assignments)){
 teacher.assignments=[];
 }
 
-teacher.assignments.push({
+let newAssignment={
 className:cls,
 subject:subject,
 code:code
-});
+};
+
+teacher.assignments.push(newAssignment);
 
 try{
 localStorage.setItem("ct_teachers",JSON.stringify(teachers));
@@ -1007,17 +1155,40 @@ alert("Could not save assignment.");
 return;
 }
 
- 
+loadTeachers();
+
+let task=assignments.find(a=>
+a.teacherId===String(teacherId)&&
+a.className===cls&&
+a.subject===subject
+);
+
+if(task&&!addNewAssignmentToTimetable(task)){
+
+teacher.assignments.pop();
+
+localStorage.setItem(
+"ct_teachers",
+JSON.stringify(teachers)
+);
+
+loadTeachers();
+
+alert("No free timetable slots available. Assignment was not added.");
+return;
+
+}
+
+showTimetable();
 
 document.getElementById("assignClass").value="";
 document.getElementById("assignSubject").value="";
 document.getElementById("assignCode").value="";
 
-loadTeachers();
-
-alert("Assignment saved successfully in Teacher Management!");
+alert("Assignment saved successfully!");
 
 }
+
 
 
 // REMOVE ASSIGNMENT
