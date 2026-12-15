@@ -1222,7 +1222,7 @@ alert("Assignment saved successfully!");
 
 
 
-// REMOVE ASSIGNMENT
+ // REMOVE ASSIGNMENT
 function removeTeacherAssignment(teacherId,index){
 
 if(!confirm("Remove this teacher assignment?"))return;
@@ -1241,11 +1241,32 @@ alert("Could not remove assignment.");
 return;
 }
 
- 
+let timetable=[];
+
+try{
+timetable=JSON.parse(
+localStorage.getItem("ct_timetable")||"[]"
+);
+
+if(!Array.isArray(timetable))timetable=[];
+
+}catch(error){
+timetable=[];
+}
+
+timetable=timetable.filter(t=>
+!(
+String(t.teacherId)===String(teacherId)&&
+String(t.className).toLowerCase()===String(removed.className).toLowerCase()&&
+String(t.subject).toLowerCase()===String(removed.subject).toLowerCase()
+)
+);
+
+localStorage.setItem("ct_timetable",JSON.stringify(timetable));
 
 loadTeachers();
 
-alert("Assignment removed successfully.");
+alert("Assignment removed successfully!");
 
 }
 // EDIT TEACHER ASSIGNMENT
