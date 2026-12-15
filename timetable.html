@@ -1248,7 +1248,7 @@ loadTeachers();
 alert("Assignment removed successfully.");
 
 }
- // EDIT TEACHER ASSIGNMENT
+// EDIT TEACHER ASSIGNMENT
 function editTeacherAssignment(teacherId,index){
 
 let teacher=teachers.find(t=>String(t.id)===String(teacherId));
@@ -1304,8 +1304,9 @@ return;
 
 loadTeachers();
 
-alert("Assignment updated successfully!");
+alert("Assignment updated successfully! Please regenerate timetable.");
 
+ }  
 }
 
 // CLEAR TIMETABLE
