@@ -864,24 +864,24 @@ result.innerHTML=html;
 
 }
 
-// TEACHER ASSIGNMENT OPTIONS
+ // TEACHER ASSIGNMENT OPTIONS
 function refreshAssignmentOptions(){
 
 let teacherSelect=document.getElementById("assignTeacher");
-let oldTeacher=teacherSelect.value;
+let classInput=document.getElementById("assignClass");
+let classList=document.getElementById("assignClassOptions");
+let subjectInput=document.getElementById("assignSubject");
+let subjectList=document.getElementById("assignSubjectOptions");
 
 teacherSelect.innerHTML='<option value="">Select Teacher</option>';
 
-teachers.forEach(t=>{
+teachers.forEach((teacher,index)=>{
 let option=document.createElement("option");
-option.value=String(t.id);
-option.textContent=t.name+" ("+t.id+")";
+option.value=index;
+option.textContent=teacher.name+" ("+teacher.code+")";
 teacherSelect.appendChild(option);
 });
 
-teacherSelect.value=oldTeacher;
-
-let classList=document.getElementById("assignClassOptions");
 classList.innerHTML="";
 
 for(let grade=1;grade<=12;grade++){
@@ -892,26 +892,43 @@ classList.appendChild(option);
 });
 }
 
-let subjectList=document.getElementById("assignSubjectOptions");
+function updateSubjectOptions(){
+
 subjectList.innerHTML="";
 
+let selectedClass=classInput.value.trim().toUpperCase();
+
+if(!selectedClass)return;
+
 let savedSubjects=[];
+
 try{
-savedSubjects=JSON.parse(localStorage.getItem("ct_subjects")||"[]");
-}catch(e){
+savedSubjects=JSON.parse(
+localStorage.getItem("ct_subjects")||"[]"
+);
+}catch(error){
 savedSubjects=[];
 }
 
-let names=[...new Set(savedSubjects.map(s=>s.name).filter(Boolean))];
-
-names.forEach(name=>{
+savedSubjects
+.filter(s=>
+String(s.grade).trim().toUpperCase()===selectedClass
+)
+.forEach(s=>{
 let option=document.createElement("option");
-option.value=name;
+option.value=s.name;
 subjectList.appendChild(option);
 });
 
-renderTeacherAssignments();
 }
+
+classInput.oninput=updateSubjectOptions;
+
+updateSubjectOptions();
+
+renderTeacherAssignments();
+
+ }
 
 
 // SHOW ASSIGNMENTS
