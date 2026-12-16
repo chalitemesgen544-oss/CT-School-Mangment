@@ -76,7 +76,20 @@ th{background:#0755a5;color:white}
 
 <script>
 let attendance=JSON.parse(localStorage.getItem("ct_attendance")||"[]");
+let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
 
+function loadStudents(){
+let select=document.getElementById("studentSelect");
+
+select.innerHTML='<option value="">Select Student</option>';
+
+students.forEach(s=>{
+let option=document.createElement("option");
+option.value=s.id;
+option.textContent=s.id+" - "+s.name+" ("+s.grade+")";
+select.appendChild(option);
+});
+}
 document.getElementById("date").value=
 new Date().toISOString().slice(0,10);
 
