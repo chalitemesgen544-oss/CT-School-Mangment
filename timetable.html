@@ -496,26 +496,16 @@ return result;
 
 }
 
-// CHECK TEACHER AND CLASS CONFLICT
+ // CHECK TEACHER AND CLASS CONFLICT
 function generateAttempt(tasks,strict){
 
 let schedule=[];
 let classBusy=new Set();
 let teacherBusy=new Set();
-let subjectDayBusy=new Set();
 
-let teacherLoads={};
-let classLoads={};
-
-tasks.forEach(t=>{
-
-teacherLoads[t.teacherId]=
-(teacherLoads[t.teacherId]||0)+1;
-
-classLoads[t.className]=
-(classLoads[t.className]||0)+1;
-
-});
+let subjectDayCounts={};
+let subjectDoubleDay={};
+let subjectDayPeriods={};
 
 for(let task of tasks){
 
@@ -525,6 +515,11 @@ Array.from({length:30},(_,i)=>i)
 
 let chosen=-1;
 
+let subjectKey=
+task.className+"|"+task.subject.toLowerCase();
+
+let credit=Number(loads[getKey(task)]??4);
+
 for(let slot of candidates){
 
 let day=Math.floor(slot/6);
@@ -533,15 +528,36 @@ let period=slot%6;
 let classKey=task.className+"|"+slot;
 let teacherKey=task.teacherId+"|"+slot;
 
-let subjectKey=
-task.className+"|"+
-task.subject.toLowerCase()+"|"+day;
+let dayKey=subjectKey+"|"+day;
 
 if(classBusy.has(classKey))continue;
 
 if(teacherBusy.has(teacherKey))continue;
 
-if(strict && subjectDayBusy.has(subjectKey))continue;
+let count=subjectDayCounts[dayKey]||0;
+
+if(count>=1){
+
+if(strict)continue;
+
+if(credit!==6)continue;
+
+if(count>=2)continue;
+
+if(
+subjectDoubleDay[subjectKey]!==undefined &&
+subjectDoubleDay[subjectKey]!==day
+)continue;
+
+let previousPeriods=subjectDayPeriods[dayKey]||[];
+
+let adjacent=previousPeriods.some(p=>
+Math.abs(p-period)===1
+);
+
+if(adjacent)continue;
+
+}
 
 chosen=slot;
 break;
@@ -553,14 +569,23 @@ if(chosen===-1)return null;
 let day=Math.floor(chosen/6);
 let period=chosen%6;
 
-classBusy.add(task.className+"|"+chosen);
+let dayKey=subjectKey+"|"+day;
 
+classBusy.add(task.className+"|"+chosen);
 teacherBusy.add(task.teacherId+"|"+chosen);
 
-subjectDayBusy.add(
-task.className+"|"+
-task.subject.toLowerCase()+"|"+day
-);
+subjectDayCounts[dayKey]=
+(subjectDayCounts[dayKey]||0)+1;
+
+if(subjectDayCounts[dayKey]===2){
+subjectDoubleDay[subjectKey]=day;
+}
+
+if(!subjectDayPeriods[dayKey]){
+subjectDayPeriods[dayKey]=[];
+}
+
+subjectDayPeriods[dayKey].push(period);
 
 schedule.push({
 className:task.className,
