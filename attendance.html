@@ -119,6 +119,40 @@ document.getElementById("class").value=student.grade;
 }
 
 });
+ document.getElementById("person").addEventListener("change",function(){
+
+let select=document.getElementById("teacherSelect");
+
+if(this.value==="Teacher"){
+select.style.display="inline-block";
+teachers=JSON.parse(localStorage.getItem("ct_teachers")||"[]");
+
+select.innerHTML='<option value="">Select Teacher</option>';
+
+teachers.forEach(t=>{
+let option=document.createElement("option");
+option.value=t.id;
+option.textContent=t.id+" - "+t.name+" ("+t.department+")";
+select.appendChild(option);
+});
+}else{
+select.style.display="none";
+select.value="";
+}
+
+});
+
+document.getElementById("teacherSelect").addEventListener("change",function(){
+
+let teacher=teachers.find(t=>t.id===this.value);
+
+if(teacher){
+document.getElementById("pid").value=teacher.id;
+document.getElementById("name").value=teacher.name;
+document.getElementById("class").value=teacher.department;
+}
+
+});
 document.getElementById("date").value=
 new Date().toISOString().slice(0,10);
 
