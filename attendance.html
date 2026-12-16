@@ -128,14 +128,15 @@ this.reset();
 document.getElementById("date").value=new Date().toISOString().slice(0,10);
 showRecords();
 });
+
 function removeRecord(key){
-function removeRecord(key){
-if(confirm("Delete this attendance record?")){
-attendance=attendance.filter(a=>a.key!==key);
-localStorage.setItem("ct_attendance",JSON.stringify(attendance));
-showRecords();
+  if(confirm("Delete this attendance record?")){
+    attendance=attendance.filter(a=>a.key!==key);
+    localStorage.setItem("ct_attendance",JSON.stringify(attendance));
+    showRecords();
+  }
 }
-}
+ 
 showRecords();
 </script>
 </body>
