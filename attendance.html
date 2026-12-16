@@ -90,6 +90,31 @@ option.textContent=s.id+" - "+s.name+" ("+s.grade+")";
 select.appendChild(option);
 });
 }
+ document.getElementById("person").addEventListener("change",function(){
+
+let select=document.getElementById("studentSelect");
+
+if(this.value==="Student"){
+select.style.display="inline-block";
+loadStudents();
+}else{
+select.style.display="none";
+select.value="";
+}
+
+});
+
+document.getElementById("studentSelect").addEventListener("change",function(){
+
+let student=students.find(s=>s.id===this.value);
+
+if(student){
+document.getElementById("pid").value=student.id;
+document.getElementById("name").value=student.name;
+document.getElementById("class").value=student.grade;
+}
+
+});
 document.getElementById("date").value=
 new Date().toISOString().slice(0,10);
 
