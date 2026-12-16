@@ -129,6 +129,35 @@ document.getElementById("date").value=new Date().toISOString().slice(0,10);
 showRecords();
 });
 
+function editRecord(key){
+let record=attendance.find(a=>a.key===key);
+if(!record)return;
+
+let name=prompt("Enter Full Name:",record.name);
+if(name===null)return;
+
+let className=prompt("Enter Class:",record.class);
+if(className===null)return;
+
+let status=prompt("Enter Status (P/A/L/E/S/G):",record.status);
+if(status===null)return;
+
+status=status.trim().toUpperCase();
+
+if(!["P","A","L","E","S","G"].includes(status)){
+alert("Invalid attendance status.");
+return;
+}
+
+record.name=name.trim();
+record.class=className.trim();
+record.status=status;
+
+localStorage.setItem("ct_attendance",JSON.stringify(attendance));
+showRecords();
+alert("Attendance updated successfully!");
+}
+
 function removeRecord(key){
   if(confirm("Delete this attendance record?")){
     attendance=attendance.filter(a=>a.key!==key);
