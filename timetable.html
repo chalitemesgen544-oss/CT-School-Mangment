@@ -434,7 +434,7 @@ tbody.appendChild(tr);
 
 }
 
-// SAVE WEEKLY ALLOCATION
+ // SAVE WEEKLY PERIOD SETTINGS
 function saveLoads(){
 
 let inputs=document.querySelectorAll(".weeklyLoad");
@@ -445,14 +445,16 @@ for(let i=0;i<inputs.length;i++){
 
 let value=Number(inputs[i].value);
 
-if(!Number.isInteger(value)||value<1||value>30){
+if(!Number.isInteger(value)||value<1||value>6){
 
-alert("Please enter a number between 1 and 30.");
+alert("Please enter Credit Hour between 1 and 6.");
 return;
 
 }
 
 let a=assignments[Number(inputs[i].dataset.index)];
+
+if(!a)continue;
 
 newLoads[getKey(a)]=value;
 
@@ -467,7 +469,7 @@ localStorage.setItem(
 JSON.stringify(loads)
 );
 
-alert("Weekly allocation saved successfully!");
+alert("Weekly Credit Hour saved successfully!");
 
 }catch(error){
 
@@ -475,7 +477,7 @@ alert("Could not save weekly allocation.");
 
 }
 
-}
+ }
 
 // SHUFFLE
 function shuffle(array){
