@@ -638,19 +638,27 @@ seen.add(key);
 
 }
 
+ 
 // CREATE LESSONS
 let tasks=[];
 let classTotals={};
 let teacherTotals={};
+let invalidAllocation=false;
 
-assignments.forEach(a=>{
+for(let a of assignments){
 
 let count=Number(loads[getKey(a)]??4);
 
- if(!Number.isInteger(count)||count<1||count>6){
+if(!Number.isInteger(count)||count<1||count>6){
 
-alert("Invalid weekly allocation.");
-return;
+alert(
+"Invalid weekly allocation for "+
+a.className+" - "+a.subject+
+". Credit Hour must be between 1 and 6."
+);
+
+invalidAllocation=true;
+break;
 
 }
 
@@ -666,9 +674,12 @@ tasks.push({...a});
 
 }
 
-});
+}
+
+if(invalidAllocation)return;
 
 if(tasks.length===0)return;
+
 
 // CHECK CLASS CAPACITY
 for(let cls in classTotals){
