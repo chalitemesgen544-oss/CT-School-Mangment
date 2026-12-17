@@ -43,7 +43,7 @@ body{background:white}
 <h3>Grade Information</h3>
 
 <label>Class:</label>
-<select id="grade" onchange="saveSelection();showStudents()">
+ <select id="grade" onchange="saveSelection();loadGradeSubjects();showStudents()">
 <option value="">Select Class</option>
 <option>1A</option><option>1B</option><option>1C</option>
 <option>1D</option><option>1E</option><option>1F</option>
@@ -80,8 +80,9 @@ body{background:white}
 
 <br>
 <label>Subject:</label>
-<input id="subject" placeholder="Enter subject name" onchange="saveSelection()">
-
+ <select id="subject" onchange="saveSelection();showStudents()">
+<option value="">Select Subject</option>
+ </select>
 <br>
 <label>Academic Year:</label>
 <input id="year" value="2019 ALH (2026/2027)">
@@ -170,6 +171,7 @@ document.getElementById("year").value=savedYear;
 
 document.getElementById("subjectClass").innerHTML=
 document.getElementById("grade").innerHTML;
+loadGradeSubjects(); 
 
 showSubjects();
 
@@ -350,7 +352,34 @@ if(count===0){
 alert("No saved grades found for this class and subject.");
 }
 }
+function loadGradeSubjects(){
 
+let grade=document.getElementById("grade").value;
+let subjectSelect=document.getElementById("subject");
+
+let subjects=JSON.parse(
+localStorage.getItem("ct_subjects")||"[]"
+);
+
+let savedSubject=localStorage.getItem(
+"ct_grade_selected_subject"
+)||"";
+
+let list=subjects.filter(s=>s.grade===grade);
+
+subjectSelect.innerHTML=
+'<option value="">Select Subject</option>'+
+list.map(s=>
+'<option value="'+s.name+'">'+s.name+'</option>'
+).join("");
+
+if(list.some(s=>s.name===savedSubject)){
+subjectSelect.value=savedSubject;
+}else{
+subjectSelect.value="";
+}
+
+}
 function saveSubject(){
 let grade=document.getElementById("subjectClass").value;
 let name=document.getElementById("subjectName").value.trim();
