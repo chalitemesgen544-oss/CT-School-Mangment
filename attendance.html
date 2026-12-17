@@ -63,6 +63,21 @@ th{background:#0755a5;color:white}
 <h3>Attendance Records</h3>
 <input id="search" placeholder="Search records..." oninput="showRecords()">
 <p id="count">Total Records: 0</p>
+ <h3>Attendance Report</h3>
+
+<label>Select Report Period:</label>
+<select id="reportPeriod">
+<option value="daily">Daily</option>
+<option value="weekly">Weekly</option>
+<option value="monthly">Monthly</option>
+</select>
+
+<input type="date" id="reportDate">
+<input type="month" id="reportMonth">
+
+<button type="button" onclick="generateReport()">Generate Report</button>
+
+<div id="reportResult"></div>
 <div class="table-wrap">
 <table>
 <thead>
@@ -155,7 +170,76 @@ document.getElementById("class").value=teacher.department;
 });
 document.getElementById("date").value=
 new Date().toISOString().slice(0,10);
+function generateReport(){
 
+let period=document.getElementById("reportPeriod").value;
+let selectedDate=document.getElementById("reportDate").value;
+let selectedMonth=document.getElementById("reportMonth").value;
+
+let filtered=[];
+
+if(period==="daily"){
+
+if(!selectedDate){
+alert("Please select a date.");
+return;
+}
+
+filtered=attendance.filter(a=>a.date===selectedDate);
+
+}else if(period==="weekly"){
+
+if(!selectedDate){
+alert("Please select a date.");
+return;
+}
+
+let start=new Date(selectedDate+"T00:00:00");
+let day=start.getDay();
+let difference=day===0?-6:1-day;
+
+start.setDate(start.getDate()+difference);
+
+let end=new Date(start);
+end.setDate(start.getDate()+6);
+
+filtered=attendance.filter(a=>{
+let d=new Date(a.date+"T00:00:00");
+return d>=start && d<=end;
+});
+
+}else{
+
+if(!selectedMonth){
+alert("Please select a month.");
+return;
+}
+
+filtered=attendance.filter(a=>
+a.date.startsWith(selectedMonth)
+);
+
+}
+
+let statuses=["P","A","L","E","S","G"];
+
+let result="<h3>Attendance Report</h3>";
+result+="<p>Total Records: "+filtered.length+"</p>";
+
+statuses.forEach(status=>{
+let total=filtered.filter(a=>a.status===status).length;
+result+="<p>"+status+": "+total+"</p>";
+});
+
+let studentsTotal=filtered.filter(a=>a.person==="Student").length;
+let teachersTotal=filtered.filter(a=>a.person==="Teacher").length;
+
+result+="<p>Students: "+studentsTotal+"</p>";
+result+="<p>Teachers: "+teachersTotal+"</p>";
+
+document.getElementById("reportResult").innerHTML=result;
+
+}
 function showRecords(){
 let q=document.getElementById("search").value.toLowerCase();
 let list=attendance.filter(a=>
