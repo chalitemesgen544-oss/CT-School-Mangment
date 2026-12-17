@@ -327,7 +327,63 @@ localStorage.setItem("ct_attendance",JSON.stringify(attendance));
 showRecords();
 alert("Attendance updated successfully!");
 }
+function exportExcel(){
 
+if(!reportData.length){
+alert("Please generate a report first.");
+return;
+}
+
+let rows=[
+["CT SCHOOL MANAGEMENT SYSTEM"],
+["ATTENDANCE REPORT"],
+["Total Records",reportData.length],
+["Students",reportData.filter(a=>a.person==="Student").length],
+["Teachers",reportData.filter(a=>a.person==="Teacher").length],
+["P",reportData.filter(a=>a.status==="P").length],
+["A",reportData.filter(a=>a.status==="A").length],
+["L",reportData.filter(a=>a.status==="L").length],
+["E",reportData.filter(a=>a.status==="E").length],
+["S",reportData.filter(a=>a.status==="S").length],
+["G",reportData.filter(a=>a.status==="G").length],
+[],
+["Type","ID","Name","Class / Department","Date","Status"]
+];
+
+reportData.forEach(a=>{
+rows.push([
+a.person,
+a.id,
+a.name,
+a.class,
+a.date,
+a.status
+]);
+});
+
+let csv=rows.map(row=>
+row.map(value=>
+'"'+String(value??"").replace(/"/g,'""')+'"'
+).join(",")
+).join("\r\n");
+
+let blob=new Blob(["\uFEFF"+csv],{
+type:"text/csv;charset=utf-8;"
+});
+
+let url=URL.createObjectURL(blob);
+let link=document.createElement("a");
+
+link.href=url;
+link.download="CT_Attendance_Report.csv";
+
+document.body.appendChild(link);
+link.click();
+link.remove();
+
+URL.revokeObjectURL(url);
+
+}
 function removeRecord(key){
   if(confirm("Delete this attendance record?")){
     attendance=attendance.filter(a=>a.key!==key);
