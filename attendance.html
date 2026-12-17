@@ -384,6 +384,97 @@ link.remove();
 URL.revokeObjectURL(url);
 
 }
+function exportPDF(){
+
+if(!reportData.length){
+alert("Please generate a report first.");
+return;
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,ch=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[ch]);
+}
+
+let studentsTotal=reportData.filter(a=>a.person==="Student").length;
+let teachersTotal=reportData.filter(a=>a.person==="Teacher").length;
+
+let statuses=["P","A","L","E","S","G"];
+
+let summary=statuses.map(s=>
+"<p>"+s+": "+
+reportData.filter(a=>a.status===s).length+
+"</p>"
+).join("");
+
+let rows=reportData.map(a=>`
+<tr>
+<td>${safe(a.person)}</td>
+<td>${safe(a.id)}</td>
+<td>${safe(a.name)}</td>
+<td>${safe(a.class)}</td>
+<td>${safe(a.date)}</td>
+<td>${safe(a.status)}</td>
+</tr>
+`).join("");
+
+let win=window.open("","_blank");
+
+if(!win){
+alert("Please allow pop-ups to print the report.");
+return;
+}
+
+win.document.write(`
+<!DOCTYPE html>
+<html>
+<head>
+<title>CT Attendance Report</title>
+<style>
+body{font-family:Arial;padding:20px;color:#183153}
+h2{text-align:center}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #777;padding:7px;text-align:left}
+th{background:#e5edf7}
+</style>
+</head>
+<body>
+
+<h2>CT SCHOOL MANAGEMENT SYSTEM</h2>
+<h3>ATTENDANCE REPORT</h3>
+
+<p>Total Records: ${reportData.length}</p>
+<p>Students: ${studentsTotal}</p>
+<p>Teachers: ${teachersTotal}</p>
+
+${summary}
+
+<table>
+<tr>
+<th>Type</th>
+<th>ID</th>
+<th>Name</th>
+<th>Class / Department</th>
+<th>Date</th>
+<th>Status</th>
+</tr>
+${rows}
+</table>
+
+</body>
+</html>
+`);
+
+win.document.close();
+win.focus();
+win.print();
+
+} 
 function removeRecord(key){
   if(confirm("Delete this attendance record?")){
     attendance=attendance.filter(a=>a.key!==key);
