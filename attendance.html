@@ -241,6 +241,8 @@ let teachersTotal=filtered.filter(a=>a.person==="Teacher").length;
 result+="<p>Students: "+studentsTotal+"</p>";
 result+="<p>Teachers: "+teachersTotal+"</p>";
 
+ reportData=filtered;
+
 document.getElementById("reportResult").innerHTML=result;
 
 }
