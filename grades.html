@@ -155,23 +155,23 @@ localStorage.setItem("ct_grade_selected_year",
 document.getElementById("year").value.trim());
 }
 
-function restorePage(){
+ function restorePage(){
 readStorage();
 
 let savedClass=localStorage.getItem("ct_grade_selected_class")||"";
 let savedSubject=localStorage.getItem("ct_grade_selected_subject")||"";
-let savedYear=localStorage.getItem("ct_grade_selected_year");
+let savedYear=localStorage.getItem("ct_grade_selected_year")||"";
 
 document.getElementById("grade").value=savedClass;
-document.getElementById("subject").value=savedSubject;
 
-if(savedYear){
 document.getElementById("year").value=savedYear;
-}
 
 document.getElementById("subjectClass").innerHTML=
 document.getElementById("grade").innerHTML;
-loadGradeSubjects(); 
+
+loadGradeSubjects();
+
+document.getElementById("subject").value=savedSubject;
 
 showSubjects();
 
