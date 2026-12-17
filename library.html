@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Library Management</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+font-family:Arial,sans-serif;
+margin:0;
+background:#f1f5f9;
+color:#172554;
+}
+header{
+background:#123b70;
+color:white;
+padding:20px;
+text-align:center;
+}
+.container{
+max-width:1200px;
+margin:auto;
+padding:15px;
+}
+.card{
+background:white;
+padding:15px;
+border-radius:10px;
+margin-bottom:15px;
+}
+input,select,button{
+padding:10px;
+margin:5px 0;
+border:1px solid #ccc;
+border-radius:6px;
+}
+input,select{max-width:100%}
+button{
+background:#1455a0;
+color:white;
+border:0;
+cursor:pointer;
+}
+button:hover{background:#0d3970}
+.delete{background:#c62828}
+.edit{background:#087443}
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:10px;
+}
+.stat{
+background:#e5efff;
+padding:15px;
+border-radius:8px;
+text-align:center;
+}
+.stat h2{margin:5px}
+.table-wrap{overflow-x:auto}
+table{
+width:100%;
+border-collapse:collapse;
+min-width:750px;
+}
+th,td{
+border:1px solid #ddd;
+padding:9px;
+text-align:center;
+}
+th{
+background:#16477f;
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>CT SCHOOL MANAGEMENT</h2>
+<h3>LIBRARY MANAGEMENT SYSTEM</h3>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Library Dashboard</h3>
+<div class="stats">
+<div class="stat">
+<h2 id="totalBooks">0</h2>
+Total Book Titles
+</div>
+<div class="stat">
+<h2 id="totalCopies">0</h2>
+Total Copies
+</div>
+<div class="stat">
+<h2 id="available">0</h2>
+Available Copies
+</div>
+<div class="stat">
+<h2 id="borrowed">0</h2>
+Borrowed Copies
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3>Register New Book</h3>
+
+<input id="bookId" placeholder="Book ID">
+<input id="bookName" placeholder="Book Name">
+<input id="author" placeholder="Author Name">
+<input id="category" placeholder="Book Category">
+
+<br>
+<label>Total Copies:</label>
+<input id="copies" type="number" min="1" value="1">
+
+<br>
+<button type="button" onclick="saveBook()">Save Book</button>
+<button type="button" onclick="clearForm()">Clear</button>
+</div>
+
+<div class="card">
+<h3>Book Records</h3>
+<input id="searchBook"
+placeholder="Search by ID, name, author or category"
+oninput="showBooks()">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Book ID</th>
+<th>Book Name</th>
+<th>Author</th>
+<th>Category</th>
+<th>Total</th>
+<th>Available</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="bookRecords"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Issue Book</h3>
+
+<input id="borrowerId" placeholder="Student ID">
+<input id="borrowerName" placeholder="Student Name">
+<input id="borrowerClass" placeholder="Class">
+
+<select id="issueBook">
+<option value="">Select Book</option>
+</select>
+
+<label>Issue Date:</label>
+<input id="issueDate" type="date">
+
+<br>
+<button type="button" onclick="issueBook()">Issue Book</button>
+</div>
+
+<div class="card">
+<h3>Borrowed Books / Return Book</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Student ID</th>
+<th>Student Name</th>
+<th>Class</th>
+<th>Book</th>
+<th>Issue Date</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="borrowRecords"></tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<script>
+
+let books=[];
+let borrowings=[];
+let editingId=null;
+
+function readData(){
+try{
+books=JSON.parse(localStorage.getItem("ct_library_books")||"[]");
+borrowings=JSON.parse(localStorage.getItem("ct_library_borrowings")||"[]");
+
+if(!Array.isArray(books))books=[];
+if(!Array.isArray(borrowings))borrowings=[];
+
+}catch(e){
+books=[];
+borrowings=[];
+}
+}
+
+function saveData(){
+localStorage.setItem("ct_library_books",JSON.stringify(books));
+localStorage.setItem("ct_library_borrowings",JSON.stringify(borrowings));
+}
+
+function saveBook(){
+
+readData();
+
+let id=document.getElementById("bookId").value.trim();
+let name=document.getElementById("bookName").value.trim();
+let author=document.getElementById("author").value.trim();
+let category=document.getElementById("category").value.trim();
+let copies=Number(document.getElementById("copies").value);
+
+if(!id||!name||!author||!category||
+!Number.isInteger(copies)||copies<1){
+alert("Please complete all book information.");
+return;
+}
+
+let existing=books.find(b=>
+b.id.toLowerCase()===id.toLowerCase()
+);
+
+if(editingId){
+
+let book=books.find(b=>b.id===editingId);
+
+if(!book)return;
+
+if(existing && existing.id!==editingId){
+alert("Book ID already exists.");
+return;
+}
+
+let borrowed=book.copies-book.available;
+
+if(copies<borrowed){
+alert("Total copies cannot be less than borrowed copies.");
+return;
+}
+
+book.id=id;
+book.name=name;
+book.author=author;
+book.category=category;
+book.copies=copies;
+book.available=copies-borrowed;
+
+}else{
+
+if(existing){
+alert("Book ID already exists.");
+return;
+}
+
+books.push({
+id:id,
+name:name,
+author:author,
+category:category,
+copies:copies,
+available:copies
+});
+}
+
+saveData();
+clearForm();
+showAll();
+
+alert("Book saved successfully!");
+}
+
+function clearForm(){
+
+document.getElementById("bookId").value="";
+document.getElementById("bookName").value="";
+document.getElementById("author").value="";
+document.getElementById("category").value="";
+document.getElementById("copies").value=1;
+
+editingId=null;
+}
+
+function editBook(id){
+
+readData();
+
+let b=books.find(x=>x.id===id);
+if(!b)return;
+
+document.getElementById("bookId").value=b.id;
+document.getElementById("bookName").value=b.name;
+document.getElementById("author").value=b.author;
+document.getElementById("category").value=b.category;
+document.getElementById("copies").value=b.copies;
+
+editingId=id;
+
+window.scrollTo(0,0);
+}
+
+function deleteBook(id){
+
+readData();
+
+let b=books.find(x=>x.id===id);
+if(!b)return;
+
+if(b.available!==b.copies){
+alert("Return all borrowed copies before deleting this book.");
+return;
+}
+
+if(!confirm("Delete this book?"))return;
+
+books=books.filter(x=>x.id!==id);
+
+saveData();
+showAll();
+}
+
+function showBooks(){
+
+readData();
+
+let q=document.getElementById("searchBook").value.toLowerCase();
+
+let list=books.filter(b=>
+[b.id,b.name,b.author,b.category]
+.some(v=>String(v).toLowerCase().includes(q))
+);
+
+document.getElementById("bookRecords").innerHTML=list.map((b,i)=>`
+<tr>
+<td>${i+1}</td>
+<td>${b.id}</td>
+<td>${b.name}</td>
+<td>${b.author}</td>
+<td>${b.category}</td>
+<td>${b.copies}</td>
+<td>${b.available}</td>
+<td>
+<button class="edit" onclick="editBook('${b.id}')">Edit</button>
+<button class="delete" onclick="deleteBook('${b.id}')">Delete</button>
+</td>
+</tr>
+`).join("");
+
+if(!list.length){
+document.getElementById("bookRecords").innerHTML=
+'<tr><td colspan="8">No books found.</td></tr>';
+}
+}
+
+function issueBook(){
+
+readData();
+
+let studentId=document.getElementById("borrowerId").value.trim();
+let studentName=document.getElementById("borrowerName").value.trim();
+let studentClass=document.getElementById("borrowerClass").value.trim();
+let bookId=document.getElementById("issueBook").value;
+let date=document.getElementById("issueDate").value;
+
+if(!studentId||!studentName||!studentClass||!bookId||!date){
+alert("Complete all issue information.");
+return;
+}
+
+let book=books.find(b=>b.id===bookId);
+
+if(!book||book.available<1){
+alert("This book is not available.");
+return;
+}
+
+book.available--;
+
+borrowings.push({
+studentId:studentId,
+studentName:studentName,
+studentClass:studentClass,
+bookId:bookId,
+bookName:book.name,
+date:date,
+status:"Borrowed"
+});
+
+saveData();
+showAll();
+
+alert("Book issued successfully!");
+
+document.getElementById("borrowerId").value="";
+document.getElementById("borrowerName").value="";
+document.getElementById("borrowerClass").value="";
+}
+
+function returnBook(index){
+
+readData();
+
+let record=borrowings[index];
+
+if(!record||record.status==="Returned")return;
+
+if(!confirm("Confirm book return?"))return;
+
+let book=books.find(b=>b.id===record.bookId);
+
+if(book){
+book.available++;
+}
+
+record.status="Returned";
+record.returnDate=new Date().toISOString().slice(0,10);
+
+saveData();
+showAll();
+
+alert("Book returned successfully!");
+}
+
+function showBorrowings(){
+
+readData();
+
+document.getElementById("borrowRecords").innerHTML=
+borrowings.map((b,i)=>`
+<tr>
+<td>${i+1}</td>
+<td>${b.studentId}</td>
+<td>${b.studentName}</td>
+<td>${b.studentClass}</td>
+<td>${b.bookName}</td>
+<td>${b.date}</td>
+<td>${b.status}</td>
+<td>
+${b.status==="Borrowed"
+?`<button class="edit" onclick="returnBook(${i})">Return</button>`
+:"Returned"}
+</td>
+</tr>
+`).join("");
+
+if(!borrowings.length){
+document.getElementById("borrowRecords").innerHTML=
+'<tr><td colspan="8">No borrowing records.</td></tr>';
+}
+}
+
+function showDashboard(){
+
+readData();
+
+let borrowed=borrowings.filter(b=>b.status==="Borrowed").length;
+
+document.getElementById("totalBooks").textContent=books.length;
+
+document.getElementById("totalCopies").textContent=
+books.reduce((a,b)=>a+Number(b.copies),0);
+
+document.getElementById("available").textContent=
+books.reduce((a,b)=>a+Number(b.available),0);
+
+document.getElementById("borrowed").textContent=borrowed;
+}
+
+function showIssueBooks(){
+
+readData();
+
+let select=document.getElementById("issueBook");
+
+select.innerHTML='<option value="">Select Book</option>'+
+books.filter(b=>b.available>0).map(b=>
+`<option value="${b.id}">${b.name} (${b.available} available)</option>`
+).join("");
+}
+
+function showAll(){
+showBooks();
+showBorrowings();
+showDashboard();
+showIssueBooks();
+}
+
+window.addEventListener("pageshow",showAll);
+
+</script>
+
+</body>
+</html>
