@@ -100,6 +100,7 @@ th{background:#0755a5;color:white}
 let attendance=JSON.parse(localStorage.getItem("ct_attendance")||"[]");
 let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
 let teachers=JSON.parse(localStorage.getItem("ct_teachers")||"[]");
+ let reportData=[];
 function loadStudents(){
 let select=document.getElementById("studentSelect");
 
