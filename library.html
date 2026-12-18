@@ -78,6 +78,28 @@ input[readonly]{background:#eef2f7}
 </div>
 </section>
 
+<div class="card">
+<h3>Registered Books Overview</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Book ID</th>
+<th>Book Name</th>
+<th>Author</th>
+<th>Grade A</th>
+<th>Grade B</th>
+<th>Grade C</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody id="dashboardBookRecords"></tbody>
+</table>
+</div>
+</div>
+</section>
+
 <!-- BOOK MANAGEMENT -->
 <section id="booksPage" class="page">
 <div class="card">
@@ -715,6 +737,20 @@ document.getElementById("dashB").textContent=
 books.reduce((a,b)=>a+b.stock.B,0);
 document.getElementById("dashC").textContent=
 books.reduce((a,b)=>a+b.stock.C,0);
+document.getElementById("dashboardBookRecords").innerHTML=
+books.map((b,i)=>`
+<tr>
+<td>${i+1}</td>
+<td>${esc(b.id)}</td>
+<td>${esc(b.name)}</td>
+<td>${esc(b.author)}</td>
+<td>${b.stock.A}</td>
+<td>${b.stock.B}</td>
+<td>${b.stock.C}</td>
+<td>${b.available}</td>
+</tr>
+`).join("") ||
+'<tr><td colspan="8">No books registered.</td></tr>';
 }
 
 function showAll(){
