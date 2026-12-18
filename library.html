@@ -1,530 +1,749 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>CT Library Management</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-font-family:Arial,sans-serif;
-margin:0;
-background:#f1f5f9;
-color:#172554;
-}
-header{
-background:#123b70;
-color:white;
-padding:20px;
-text-align:center;
-}
-.container{
-max-width:1200px;
-margin:auto;
-padding:15px;
-}
-.card{
-background:white;
-padding:15px;
-border-radius:10px;
-margin-bottom:15px;
-}
-input,select,button{
-padding:10px;
-margin:5px 0;
-border:1px solid #ccc;
-border-radius:6px;
-}
-input,select{max-width:100%}
-button{
-background:#1455a0;
-color:white;
-border:0;
-cursor:pointer;
-}
+body{font-family:Arial,sans-serif;margin:0;background:#f1f5f9;color:#172554}
+header{background:#123b70;color:white;padding:18px;text-align:center}
+.container{max-width:1250px;margin:auto;padding:14px}
+.card{background:white;padding:15px;border-radius:10px;margin-bottom:15px}
+h3{color:#123b70}
+input,select,button{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:6px;font-size:15px}
+button{background:#1455a0;color:white;border:0;cursor:pointer}
 button:hover{background:#0d3970}
 .delete{background:#c62828}
 .edit{background:#087443}
-.stats{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-gap:10px;
-}
-.stat{
-background:#e5efff;
-padding:15px;
-border-radius:8px;
-text-align:center;
-}
+.small{font-size:13px;color:#52647b}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.stat{background:#e5efff;padding:14px;border-radius:8px;text-align:center}
 .stat h2{margin:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 .table-wrap{overflow-x:auto}
-table{
-width:100%;
-border-collapse:collapse;
-min-width:750px;
-}
-th,td{
-border:1px solid #ddd;
-padding:9px;
-text-align:center;
-}
-th{
-background:#16477f;
-color:white;
-}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{border:1px solid #ddd;padding:9px;text-align:center}
+th{background:#16477f;color:white}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin-bottom:15px}
+nav button{margin:0}
+.page{display:none}
+.page.active{display:block}
+input[readonly]{background:#eef2f7}
+.badge{padding:4px 8px;border-radius:5px;font-weight:bold}
+.a{background:#d9f5e4;color:#087443}
+.b{background:#fff0c2;color:#805500}
+.c{background:#fbdada;color:#a32020}
 </style>
 </head>
-
 <body>
 
 <header>
 <h2>CT SCHOOL MANAGEMENT</h2>
-<h3>LIBRARY MANAGEMENT SYSTEM</h3>
+<h3 style="color:white">LIBRARY MANAGEMENT SYSTEM</h3>
 </header>
 
 <div class="container">
 
+<nav>
+<button onclick="openPage('dashboardPage')">Dashboard</button>
+<button onclick="openPage('booksPage')">Book Management</button>
+<button onclick="openPage('warehousePage')">Warehouse Stock</button>
+<button onclick="openPage('teacherPage')">Teacher Distribution</button>
+<button onclick="openPage('studentPage')">Student Distribution</button>
+<button onclick="openPage('recordsPage')">Distribution Records</button>
+</nav>
+
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="page active">
 <div class="card">
 <h3>Library Dashboard</h3>
 <div class="stats">
-<div class="stat">
-<h2 id="totalBooks">0</h2>
-Total Book Titles
-</div>
-<div class="stat">
-<h2 id="totalCopies">0</h2>
-Total Copies
-</div>
-<div class="stat">
-<h2 id="available">0</h2>
-Available Copies
-</div>
-<div class="stat">
-<h2 id="borrowed">0</h2>
-Borrowed Copies
-</div>
+<div class="stat"><h2 id="totalTitles">0</h2>Book Titles</div>
+<div class="stat"><h2 id="warehouseTotal">0</h2>Warehouse Copies</div>
+<div class="stat"><h2 id="teacherTotal">0</h2>With Teachers</div>
+<div class="stat"><h2 id="studentTotal">0</h2>Given to Students</div>
+<div class="stat"><h2 id="borrowedTotal">0</h2>Borrowed Copies</div>
 </div>
 </div>
 
 <div class="card">
-<h3>Register New Book</h3>
+<h3>Book Quality Summary</h3>
+<div class="stats">
+<div class="stat"><h2 id="dashA">0</h2>Grade A - New</div>
+<div class="stat"><h2 id="dashB">0</h2>Grade B - Medium</div>
+<div class="stat"><h2 id="dashC">0</h2>Grade C - Old</div>
+</div>
+</div>
+</section>
 
+<!-- BOOK MANAGEMENT -->
+<section id="booksPage" class="page">
+<div class="card">
+<h3>Register / Edit Book</h3>
 <input id="bookId" placeholder="Book ID">
 <input id="bookName" placeholder="Book Name">
 <input id="author" placeholder="Author Name">
 <input id="category" placeholder="Book Category">
 
-<br>
-<label>Total Copies:</label>
-<input id="copies" type="number" min="1" value="1">
-
-<br>
-<button type="button" onclick="saveBook()">Save Book</button>
-<button type="button" onclick="clearForm()">Clear</button>
+<h3>Warehouse Quantity by Quality</h3>
+<div class="grid">
+<div>
+<label>Grade A - New</label>
+<input id="qtyA" type="number" min="0" value="0">
+</div>
+<div>
+<label>Grade B - Medium</label>
+<input id="qtyB" type="number" min="0" value="0">
+</div>
+<div>
+<label>Grade C - Old</label>
+<input id="qtyC" type="number" min="0" value="0">
+</div>
+</div>
+<button onclick="saveBook()">Save Book</button>
+<button onclick="clearBookForm()">Clear</button>
+<p class="small">When editing, enter the new warehouse quantities. Existing borrowed and distributed copies are kept separately.</p>
 </div>
 
 <div class="card">
 <h3>Book Records</h3>
-<input id="searchBook"
-placeholder="Search by ID, name, author or category"
-oninput="showBooks()">
-
+<input id="searchBook" placeholder="Search book..." oninput="showBooks()">
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>No.</th>
-<th>Book ID</th>
-<th>Book Name</th>
-<th>Author</th>
-<th>Category</th>
-<th>Total</th>
-<th>Available</th>
-<th>Action</th>
-</tr>
-</thead>
+<thead><tr>
+<th>No.</th><th>ID</th><th>Book</th><th>Author</th>
+<th>A</th><th>B</th><th>C</th><th>Warehouse Total</th><th>Action</th>
+</tr></thead>
 <tbody id="bookRecords"></tbody>
 </table>
 </div>
 </div>
+</section>
 
+<!-- WAREHOUSE -->
+<section id="warehousePage" class="page">
 <div class="card">
-<h3>Issue Book</h3>
+<h3>Warehouse Stock</h3>
+<p class="small">Baay'inni kitaabaa mana kuusaa keessatti hafee sadarkaa qulqullinaatiin agarsiifama.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Book</th><th>Grade A</th><th>Grade B</th><th>Grade C</th><th>Total</th></tr></thead>
+<tbody id="warehouseRecords"></tbody>
+</table>
+</div>
+</div>
+</section>
 
-<input id="borrowerId" placeholder="Student ID">
-<input id="borrowerName" placeholder="Student Name">
-<input id="borrowerClass" placeholder="Class">
+<!-- TEACHER DISTRIBUTION -->
+<section id="teacherPage" class="page">
+<div class="card">
+<h3>Distribute Books to Teachers</h3>
+<label>Select Teacher</label>
+<select id="teacherSelect"><option value="">Select Teacher</option></select>
 
-<select id="issueBook">
-<option value="">Select Book</option>
+<label>Select Book</label>
+<select id="teacherBook" onchange="showTeacherStock()"><option value="">Select Book</option></select>
+
+<label>Book Quality</label>
+<select id="teacherQuality" onchange="showTeacherStock()">
+<option value="A">A - New</option>
+<option value="B">B - Medium</option>
+<option value="C">C - Old</option>
 </select>
 
-<label>Issue Date:</label>
-<input id="issueDate" type="date">
+<p id="teacherStockInfo" class="small">Available quantity: 0</p>
+<label>Quantity to Distribute</label>
+<input id="teacherQty" type="number" min="1" value="1">
 
-<br>
-<button type="button" onclick="issueBook()">Issue Book</button>
+<button onclick="distributeToTeacher()">Distribute to Teacher</button>
 </div>
 
 <div class="card">
-<h3>Borrowed Books / Return Book</h3>
-
+<h3>Books Held by Teachers</h3>
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>No.</th>
-<th>Student ID</th>
-<th>Student Name</th>
-<th>Class</th>
-<th>Book</th>
-<th>Issue Date</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="borrowRecords"></tbody>
+<thead><tr><th>Teacher</th><th>Book</th><th>Quality</th><th>Quantity Remaining</th></tr></thead>
+<tbody id="teacherStockRecords"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- STUDENT DISTRIBUTION -->
+<section id="studentPage" class="page">
+<div class="card">
+<h3>Distribute Books to Students</h3>
+
+<label>Select Teacher</label>
+<select id="studentTeacher" onchange="loadTeacherBooks()">
+<option value="">Select Teacher</option>
+</select>
+
+<label>Select Book Held by Teacher</label>
+<select id="studentBook" onchange="showStudentStock()">
+<option value="">Select Book</option>
+</select>
+
+<label>Book Quality</label>
+<select id="studentQuality" onchange="showStudentStock()">
+<option value="A">A - New</option>
+<option value="B">B - Medium</option>
+<option value="C">C - Old</option>
+</select>
+
+<p id="studentStockInfo" class="small">Teacher's available quantity: 0</p>
+
+<label>Select Student</label>
+<select id="studentSelect">
+<option value="">Select Student</option>
+</select>
+
+<label>Quantity Given</label>
+<input id="studentQty" type="number" min="1" value="1">
+
+<label>Date</label>
+<input id="studentDate" type="date">
+
+<button onclick="distributeToStudent()">Give Book to Student</button>
+</div>
+</section>
+
+<!-- RECORDS -->
+<section id="recordsPage" class="page">
+<div class="card">
+<h3>Teacher Distribution History</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>No.</th><th>Date</th><th>Teacher</th><th>Book</th><th>Quality</th><th>Quantity</th></tr></thead>
+<tbody id="teacherHistory"></tbody>
 </table>
 </div>
 </div>
 
+<div class="card">
+<h3>Student Distribution History</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>No.</th><th>Date</th><th>Student ID</th><th>Student</th><th>Class</th><th>Teacher</th><th>Book</th><th>Quality</th><th>Quantity</th></tr></thead>
+<tbody id="studentHistory"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Library Borrowing Records</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>No.</th><th>Student ID</th><th>Student</th><th>Class</th><th>Book</th><th>Issue Date</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="borrowRecords"></tbody>
+</table>
+</div>
+</div>
+</section>
+
 </div>
 
 <script>
-
 let books=[];
 let borrowings=[];
+let teacherStock=[];
+let teacherHistory=[];
+let studentHistory=[];
 let editingId=null;
+
+const keys={
+books:"ct_library_books",
+borrowings:"ct_library_borrowings",
+teacherStock:"ct_library_teacher_stock",
+teacherHistory:"ct_library_distributions",
+studentHistory:"ct_library_student_distributions"
+};
 
 function readData(){
 try{
-books=JSON.parse(localStorage.getItem("ct_library_books")||"[]");
-borrowings=JSON.parse(localStorage.getItem("ct_library_borrowings")||"[]");
+books=JSON.parse(localStorage.getItem(keys.books)||"[]");
+borrowings=JSON.parse(localStorage.getItem(keys.borrowings)||"[]");
+teacherStock=JSON.parse(localStorage.getItem(keys.teacherStock)||"[]");
+teacherHistory=JSON.parse(localStorage.getItem(keys.teacherHistory)||"[]");
+studentHistory=JSON.parse(localStorage.getItem(keys.studentHistory)||"[]");
+}catch(e){
+alert("Library data could not be read. Please check browser storage.");
+books=[];borrowings=[];teacherStock=[];teacherHistory=[];studentHistory=[];
+}
 
 if(!Array.isArray(books))books=[];
 if(!Array.isArray(borrowings))borrowings=[];
+if(!Array.isArray(teacherStock))teacherStock=[];
+if(!Array.isArray(teacherHistory))teacherHistory=[];
+if(!Array.isArray(studentHistory))studentHistory=[];
 
-}catch(e){
-books=[];
-borrowings=[];
+let changed=false;
+
+// Preserve older book records and add quality stock fields.
+// Existing available copies are initially classified as Grade A.
+books.forEach(b=>{
+if(!b.stock||typeof b.stock!=="object"){
+let oldAvailable=Math.max(0,Number(b.available)||0);
+b.stock={A:oldAvailable,B:0,C:0};
+b.copies=Number(b.copies)||oldAvailable;
+changed=true;
 }
+["A","B","C"].forEach(q=>{
+b.stock[q]=Math.max(0,Number(b.stock[q])||0);
+});
+updateBookAvailable(b);
+});
+
+if(changed)saveData();
 }
 
 function saveData(){
-localStorage.setItem("ct_library_books",JSON.stringify(books));
-localStorage.setItem("ct_library_borrowings",JSON.stringify(borrowings));
+localStorage.setItem(keys.books,JSON.stringify(books));
+localStorage.setItem(keys.borrowings,JSON.stringify(borrowings));
+localStorage.setItem(keys.teacherStock,JSON.stringify(teacherStock));
+localStorage.setItem(keys.teacherHistory,JSON.stringify(teacherHistory));
+localStorage.setItem(keys.studentHistory,JSON.stringify(studentHistory));
+}
+
+function updateBookAvailable(book){
+book.available=book.stock.A+book.stock.B+book.stock.C;
+}
+
+function esc(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function openPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+showAll();
+}
+
+function getStudents(){
+try{
+let s=JSON.parse(localStorage.getItem("ct_students")||"[]");
+return Array.isArray(s)?s:[];
+}catch(e){return [];}
+}
+
+function getTeachers(){
+try{
+let t=JSON.parse(localStorage.getItem("ct_teachers")||"[]");
+return Array.isArray(t)?t:[];
+}catch(e){return [];}
+}
+
+function loadPeople(){
+let teachers=getTeachers();
+let options='<option value="">Select Teacher</option>';
+
+teachers.forEach(t=>{
+options+=`<option value="${esc(t.id)}">${esc(t.name)} (${esc(t.id)})</option>`;
+});
+
+document.getElementById("teacherSelect").innerHTML=options;
+document.getElementById("studentTeacher").innerHTML=options;
+
+let students=getStudents();
+let studentOptions='<option value="">Select Student</option>';
+
+students.forEach(s=>{
+studentOptions+=`<option value="${esc(s.id)}">${esc(s.id)} - ${esc(s.name)} - ${esc(s.grade)}</option>`;
+});
+
+document.getElementById("studentSelect").innerHTML=studentOptions;
 }
 
 function saveBook(){
-
 readData();
 
 let id=document.getElementById("bookId").value.trim();
 let name=document.getElementById("bookName").value.trim();
 let author=document.getElementById("author").value.trim();
 let category=document.getElementById("category").value.trim();
-let copies=Number(document.getElementById("copies").value);
+
+let A=Number(document.getElementById("qtyA").value);
+let B=Number(document.getElementById("qtyB").value);
+let C=Number(document.getElementById("qtyC").value);
 
 if(!id||!name||!author||!category||
-!Number.isInteger(copies)||copies<1){
-alert("Please complete all book information.");
+![A,B,C].every(n=>Number.isInteger(n)&&n>=0)||
+A+B+C<1){
+alert("Enter book information and at least one copy.");
 return;
 }
 
-let existing=books.find(b=>
-b.id.toLowerCase()===id.toLowerCase()
-);
+let existing=books.find(b=>String(b.id).toLowerCase()===id.toLowerCase());
 
 if(editingId){
-
-let book=books.find(b=>b.id===editingId);
-
+let book=books.find(b=>String(b.id)===String(editingId));
 if(!book)return;
 
-if(existing && existing.id!==editingId){
-alert("Book ID already exists.");
-return;
-}
-
-let borrowed=book.copies-book.available;
-
-if(copies<borrowed){
-alert("Total copies cannot be less than borrowed copies.");
-return;
+if(existing&&String(existing.id)!==String(editingId)){
+alert("Book ID already exists.");return;
 }
 
 book.id=id;
 book.name=name;
 book.author=author;
 book.category=category;
-book.copies=copies;
-book.available=copies-borrowed;
+book.stock={A:A,B:B,C:C};
+updateBookAvailable(book);
 
 }else{
-
-if(existing){
-alert("Book ID already exists.");
-return;
-}
-
+if(existing){alert("Book ID already exists.");return;}
 books.push({
-id:id,
-name:name,
-author:author,
-category:category,
-copies:copies,
-available:copies
+id:id,name:name,author:author,category:category,
+stock:{A:A,B:B,C:C},
+copies:A+B+C,
+available:A+B+C
 });
 }
 
 saveData();
-clearForm();
+clearBookForm();
 showAll();
-
 alert("Book saved successfully!");
 }
 
-function clearForm(){
-
-document.getElementById("bookId").value="";
-document.getElementById("bookName").value="";
-document.getElementById("author").value="";
-document.getElementById("category").value="";
-document.getElementById("copies").value=1;
-
+function clearBookForm(){
+["bookId","bookName","author","category"].forEach(id=>{
+document.getElementById(id).value="";
+});
+["qtyA","qtyB","qtyC"].forEach(id=>{
+document.getElementById(id).value=0;
+});
 editingId=null;
 }
 
 function editBook(id){
-
 readData();
-
-let b=books.find(x=>x.id===id);
+let b=books.find(x=>String(x.id)===String(id));
 if(!b)return;
 
 document.getElementById("bookId").value=b.id;
 document.getElementById("bookName").value=b.name;
 document.getElementById("author").value=b.author;
 document.getElementById("category").value=b.category;
-document.getElementById("copies").value=b.copies;
-
+document.getElementById("qtyA").value=b.stock.A;
+document.getElementById("qtyB").value=b.stock.B;
+document.getElementById("qtyC").value=b.stock.C;
 editingId=id;
-
 window.scrollTo(0,0);
 }
 
 function deleteBook(id){
-
 readData();
-
-let b=books.find(x=>x.id===id);
+let b=books.find(x=>String(x.id)===String(id));
 if(!b)return;
 
-if(b.available!==b.copies){
-alert("Return all borrowed copies before deleting this book.");
+let teacherHeld=teacherStock.some(x=>String(x.bookId)===String(id)&&x.quantity>0);
+let borrowed=borrowings.some(x=>String(x.bookId)===String(id)&&x.status==="Borrowed");
+
+if(teacherHeld||borrowed){
+alert("This book has borrowed or teacher-held copies. Return or account for them first.");
 return;
 }
 
 if(!confirm("Delete this book?"))return;
-
-books=books.filter(x=>x.id!==id);
-
+books=books.filter(x=>String(x.id)!==String(id));
 saveData();
 showAll();
 }
 
 function showBooks(){
-
 readData();
-
 let q=document.getElementById("searchBook").value.toLowerCase();
-
 let list=books.filter(b=>
-[b.id,b.name,b.author,b.category]
-.some(v=>String(v).toLowerCase().includes(q))
+[b.id,b.name,b.author,b.category].some(v=>String(v).toLowerCase().includes(q))
 );
 
 document.getElementById("bookRecords").innerHTML=list.map((b,i)=>`
 <tr>
-<td>${i+1}</td>
-<td>${b.id}</td>
-<td>${b.name}</td>
-<td>${b.author}</td>
-<td>${b.category}</td>
-<td>${b.copies}</td>
+<td>${i+1}</td><td>${esc(b.id)}</td><td>${esc(b.name)}</td>
+<td>${esc(b.author)}</td>
+<td>${b.stock.A}</td><td>${b.stock.B}</td><td>${b.stock.C}</td>
 <td>${b.available}</td>
 <td>
-<button class="edit" onclick="editBook('${b.id}')">Edit</button>
-<button class="delete" onclick="deleteBook('${b.id}')">Delete</button>
+<button class="edit" data-edit-book="${encodeURIComponent(b.id)}">Edit</button>
+<button class="delete" data-delete-book="${encodeURIComponent(b.id)}">Delete</button>
 </td>
-</tr>
-`).join("");
-
-if(!list.length){
-document.getElementById("bookRecords").innerHTML=
-'<tr><td colspan="8">No books found.</td></tr>';
+</tr>`).join("")||'<tr><td colspan="9">No books found.</td></tr>';
 }
-}
-function loadLibraryStudents(){
 
-let students=JSON.parse(
-localStorage.getItem("ct_students")||"[]"
+function showWarehouse(){
+readData();
+document.getElementById("warehouseRecords").innerHTML=books.map(b=>`
+<tr><td>${esc(b.name)}</td><td>${b.stock.A}</td><td>${b.stock.B}</td>
+<td>${b.stock.C}</td><td>${b.available}</td></tr>
+`).join("")||'<tr><td colspan="5">No books registered.</td></tr>';
+}
+
+function stockForTeacher(teacherId,bookId,quality){
+return teacherStock.find(x=>
+String(x.teacherId)===String(teacherId)&&
+String(x.bookId)===String(bookId)&&x.quality===quality
 );
-
-let select=document.getElementById("borrowerId");
-
-select.innerHTML='<option value="">Select Student</option>';
-
-students.forEach(s=>{
-
-let option=document.createElement("option");
-
-option.value=s.id;
-option.textContent=s.id+" - "+s.name+" - "+s.grade;
-
-select.appendChild(option);
-
-});
-
 }
-function issueBook(){
 
+function showTeacherStock(){
+readData();
+let bookId=document.getElementById("teacherBook").value;
+let quality=document.getElementById("teacherQuality").value;
+let book=books.find(b=>String(b.id)===String(bookId));
+let count=book&&book.stock?book.stock[quality]||0:0;
+document.getElementById("teacherStockInfo").textContent="Warehouse available: "+count;
+}
+
+function distributeToTeacher(){
 readData();
 
-let studentId=document.getElementById("borrowerId").value.trim();
-let studentName=document.getElementById("borrowerName").value.trim();
-let studentClass=document.getElementById("borrowerClass").value.trim();
-let bookId=document.getElementById("issueBook").value;
-let date=document.getElementById("issueDate").value;
+let teacherId=document.getElementById("teacherSelect").value;
+let bookId=document.getElementById("teacherBook").value;
+let quality=document.getElementById("teacherQuality").value;
+let qty=Number(document.getElementById("teacherQty").value);
 
-if(!studentId||!studentName||!studentClass||!bookId||!date){
-alert("Complete all issue information.");
-return;
+let teacher=getTeachers().find(t=>String(t.id)===String(teacherId));
+let book=books.find(b=>String(b.id)===String(bookId));
+
+if(!teacher||!book||!["A","B","C"].includes(quality)||
+!Number.isInteger(qty)||qty<1){
+alert("Complete all teacher distribution information.");return;
 }
 
-let book=books.find(b=>b.id===bookId);
-
-if(!book||book.available<1){
-alert("This book is not available.");
-return;
+if(book.stock[quality]<qty){
+alert("Not enough books in warehouse for this quality.");return;
 }
 
-book.available--;
+book.stock[quality]-=qty;
+updateBookAvailable(book);
 
-borrowings.push({
-studentId:studentId,
-studentName:studentName,
-studentClass:studentClass,
-bookId:bookId,
+let record=stockForTeacher(teacherId,bookId,quality);
+
+if(record){
+record.quantity+=qty;
+}else{
+teacherStock.push({
+teacherId:teacher.id,
+teacherName:teacher.name,
+bookId:book.id,
 bookName:book.name,
-date:date,
-status:"Borrowed"
+quality:quality,
+quantity:qty
+});
+}
+
+teacherHistory.push({
+date:new Date().toISOString().slice(0,10),
+teacherId:teacher.id,
+teacherName:teacher.name,
+bookId:book.id,
+bookName:book.name,
+quality:quality,
+quantity:qty
 });
 
 saveData();
 showAll();
-
-alert("Book issued successfully!");
-
-document.getElementById("borrowerId").value="";
-document.getElementById("borrowerName").value="";
-document.getElementById("borrowerClass").value="";
+document.getElementById("teacherQty").value=1;
+alert("Books distributed to teacher successfully!");
 }
 
-function returnBook(index){
+function showTeacherHoldings(){
+readData();
+document.getElementById("teacherStockRecords").innerHTML=
+teacherStock.filter(x=>x.quantity>0).map(x=>`
+<tr><td>${esc(x.teacherName)}</td><td>${esc(x.bookName)}</td>
+<td><span class="badge ${x.quality.toLowerCase()}">${x.quality}</span></td>
+<td>${x.quantity}</td></tr>
+`).join("")||'<tr><td colspan="4">No teacher stock records.</td></tr>';
+}
 
+function loadTeacherBooks(){
+readData();
+let teacherId=document.getElementById("studentTeacher").value;
+let select=document.getElementById("studentBook");
+select.innerHTML='<option value="">Select Book</option>';
+
+teacherStock.filter(x=>String(x.teacherId)===String(teacherId)&&x.quantity>0)
+.forEach(x=>{
+let option=document.createElement("option");
+option.value=x.bookId+"|"+x.quality;
+option.textContent=x.bookName+" - Grade "+x.quality+" ("+x.quantity+")";
+select.appendChild(option);
+});
+
+showStudentStock();
+}
+
+function showStudentStock(){
+readData();
+let teacherId=document.getElementById("studentTeacher").value;
+let selected=document.getElementById("studentBook").value;
+let quality=document.getElementById("studentQuality").value;
+let bookId=selected?selected.split("|")[0]:"";
+let selectedQuality=selected?selected.split("|")[1]:quality;
+
+let record=stockForTeacher(teacherId,bookId,selectedQuality);
+document.getElementById("studentStockInfo").textContent=
+"Teacher available quantity: "+(record?record.quantity:0);
+}
+
+function distributeToStudent(){
 readData();
 
-let record=borrowings[index];
+let teacherId=document.getElementById("studentTeacher").value;
+let selected=document.getElementById("studentBook").value;
+let studentId=document.getElementById("studentSelect").value;
+let qty=Number(document.getElementById("studentQty").value);
+let date=document.getElementById("studentDate").value;
 
-if(!record||record.status==="Returned")return;
-
-if(!confirm("Confirm book return?"))return;
-
-let book=books.find(b=>b.id===record.bookId);
-
-if(book){
-book.available++;
+if(!teacherId||!selected||!studentId||!date||
+!Number.isInteger(qty)||qty<1){
+alert("Complete all student distribution information.");return;
 }
 
-record.status="Returned";
-record.returnDate=new Date().toISOString().slice(0,10);
+let parts=selected.split("|");
+let bookId=parts[0];
+let quality=parts[1];
+
+let teacher=getTeachers().find(t=>String(t.id)===String(teacherId));
+let student=getStudents().find(s=>String(s.id)===String(studentId));
+let record=stockForTeacher(teacherId,bookId,quality);
+
+if(!teacher||!student||!record){
+alert("Teacher, student or book record not found.");return;
+}
+
+if(record.quantity<qty){
+alert("Teacher does not have enough copies.");return;
+}
+
+record.quantity-=qty;
+
+studentHistory.push({
+date:date,
+teacherId:teacher.id,
+teacherName:teacher.name,
+studentId:student.id,
+studentName:student.name,
+studentClass:student.grade||"",
+bookId:bookId,
+bookName:record.bookName,
+quality:quality,
+quantity:qty
+});
 
 saveData();
 showAll();
+document.getElementById("studentQty").value=1;
+alert("Books given to student successfully!");
+}
 
-alert("Book returned successfully!");
+function showHistories(){
+readData();
+
+document.getElementById("teacherHistory").innerHTML=
+teacherHistory.map((x,i)=>`
+<tr><td>${i+1}</td><td>${esc(x.date)}</td>
+<td>${esc(x.teacherName)}</td><td>${esc(x.bookName)}</td>
+<td>${esc(x.quality)}</td><td>${x.quantity}</td></tr>
+`).join("")||'<tr><td colspan="6">No teacher distribution records.</td></tr>';
+
+document.getElementById("studentHistory").innerHTML=
+studentHistory.map((x,i)=>`
+<tr><td>${i+1}</td><td>${esc(x.date)}</td>
+<td>${esc(x.studentId)}</td><td>${esc(x.studentName)}</td>
+<td>${esc(x.studentClass)}</td><td>${esc(x.teacherName)}</td>
+<td>${esc(x.bookName)}</td><td>${esc(x.quality)}</td><td>${x.quantity}</td></tr>
+`).join("")||'<tr><td colspan="9">No student distribution records.</td></tr>';
 }
 
 function showBorrowings(){
-
 readData();
 
 document.getElementById("borrowRecords").innerHTML=
 borrowings.map((b,i)=>`
-<tr>
-<td>${i+1}</td>
-<td>${b.studentId}</td>
-<td>${b.studentName}</td>
-<td>${b.studentClass}</td>
-<td>${b.bookName}</td>
-<td>${b.date}</td>
-<td>${b.status}</td>
-<td>
-${b.status==="Borrowed"
-?`<button class="edit" onclick="returnBook(${i})">Return</button>`
-:"Returned"}
-</td>
-</tr>
-`).join("");
-
-if(!borrowings.length){
-document.getElementById("borrowRecords").innerHTML=
-'<tr><td colspan="8">No borrowing records.</td></tr>';
+<tr><td>${i+1}</td><td>${esc(b.studentId)}</td>
+<td>${esc(b.studentName)}</td><td>${esc(b.studentClass)}</td>
+<td>${esc(b.bookName)}</td><td>${esc(b.date)}</td><td>${esc(b.status)}</td>
+<td>${b.status==="Borrowed"
+?`<button class="edit" data-return="${i}">Return</button>`
+:"Returned"}</td></tr>
+`).join("")||'<tr><td colspan="8">No borrowing records.</td></tr>';
 }
+
+function returnBook(index){
+readData();
+let record=borrowings[index];
+if(!record||record.status==="Returned")return;
+if(!confirm("Confirm book return?"))return;
+
+let book=books.find(b=>String(b.id)===String(record.bookId));
+if(book){
+book.stock.A+=1;
+updateBookAvailable(book);
+}
+record.status="Returned";
+record.returnDate=new Date().toISOString().slice(0,10);
+saveData();
+showAll();
+alert("Book returned successfully!");
 }
 
 function showDashboard(){
-
 readData();
 
-let borrowed=borrowings.filter(b=>b.status==="Borrowed").length;
+let teacherCount=teacherStock.reduce((a,x)=>a+Number(x.quantity||0),0);
+let studentCount=studentHistory.reduce((a,x)=>a+Number(x.quantity||0),0);
+let borrowed=borrowings.filter(x=>x.status==="Borrowed").length;
 
-document.getElementById("totalBooks").textContent=books.length;
+document.getElementById("totalTitles").textContent=books.length;
+document.getElementById("warehouseTotal").textContent=
+books.reduce((a,b)=>a+b.available,0);
+document.getElementById("teacherTotal").textContent=teacherCount;
+document.getElementById("studentTotal").textContent=studentCount;
+document.getElementById("borrowedTotal").textContent=borrowed;
 
-document.getElementById("totalCopies").textContent=
-books.reduce((a,b)=>a+Number(b.copies),0);
-
-document.getElementById("available").textContent=
-books.reduce((a,b)=>a+Number(b.available),0);
-
-document.getElementById("borrowed").textContent=borrowed;
-}
-
-function showIssueBooks(){
-
-readData();
-
-let select=document.getElementById("issueBook");
-
-select.innerHTML='<option value="">Select Book</option>'+
-books.filter(b=>b.available>0).map(b=>
-`<option value="${b.id}">${b.name} (${b.available} available)</option>`
-).join("");
+document.getElementById("dashA").textContent=
+books.reduce((a,b)=>a+b.stock.A,0);
+document.getElementById("dashB").textContent=
+books.reduce((a,b)=>a+b.stock.B,0);
+document.getElementById("dashC").textContent=
+books.reduce((a,b)=>a+b.stock.C,0);
 }
 
 function showAll(){
+readData();
+loadPeople();
 showBooks();
+showWarehouse();
+showTeacherHoldings();
+showHistories();
 showBorrowings();
 showDashboard();
-showIssueBooks();
+showTeacherStock();
+showStudentStock();
 }
+
+document.getElementById("bookRecords").addEventListener("click",function(e){
+let edit=e.target.closest("[data-edit-book]");
+let del=e.target.closest("[data-delete-book]");
+if(edit)editBook(decodeURIComponent(edit.dataset.editBook));
+if(del)deleteBook(decodeURIComponent(del.dataset.deleteBook));
+});
+
+document.getElementById("borrowRecords").addEventListener("click",function(e){
+let btn=e.target.closest("[data-return]");
+if(btn)returnBook(Number(btn.dataset.return));
+});
 
 window.addEventListener("pageshow",showAll);
 
 </script>
-
 </body>
 </html>
