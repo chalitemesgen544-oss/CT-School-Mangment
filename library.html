@@ -367,7 +367,28 @@ document.getElementById("bookRecords").innerHTML=
 '<tr><td colspan="8">No books found.</td></tr>';
 }
 }
+function loadLibraryStudents(){
 
+let students=JSON.parse(
+localStorage.getItem("ct_students")||"[]"
+);
+
+let select=document.getElementById("borrowerId");
+
+select.innerHTML='<option value="">Select Student</option>';
+
+students.forEach(s=>{
+
+let option=document.createElement("option");
+
+option.value=s.id;
+option.textContent=s.id+" - "+s.name+" - "+s.grade;
+
+select.appendChild(option);
+
+});
+
+}
 function issueBook(){
 
 readData();
