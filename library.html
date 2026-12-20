@@ -270,6 +270,7 @@ input[readonly]{background:#eef2f7}
 <div class="card">
 <h3>Book Distribution Report</h3>
 <button onclick="exportReportPDF()">Export Report PDF</button>
+<button onclick="exportReportPDF()">Export Report PDF</button>
 <p>Book distribution summary and quality report.</p>
 
 <div class="stats">
@@ -814,6 +815,87 @@ ${content}
 
 win.document.close();
 win.print();
+
+function exportReportExcel(){
+readData();
+
+let teacherTotal=teacherHistory.reduce(
+(a,x)=>a+Number(x.quantity||0),0
+);
+
+let studentTotal=studentHistory.reduce(
+(a,x)=>a+Number(x.quantity||0),0
+);
+
+let rows=`
+<h2>CT SCHOOL MANAGEMENT</h2>
+<h3>BOOK DISTRIBUTION REPORT</h3>
+
+<table border="1">
+<tr>
+<th>Report Type</th>
+<th>Total Quantity</th>
+</tr>
+<tr>
+<td>Books Given to Teachers</td>
+<td>${teacherTotal}</td>
+</tr>
+<tr>
+<td>Books Given to Students</td>
+<td>${studentTotal}</td>
+</tr>
+</table>
+
+<h3>Teacher Distribution Details</h3>
+<table border="1">
+<tr>
+<th>No.</th><th>Date</th><th>Teacher</th>
+<th>Book</th><th>Quality</th><th>Quantity</th>
+</tr>
+${teacherHistory.map((x,i)=>`
+<tr>
+<td>${i+1}</td><td>${esc(x.date)}</td>
+<td>${esc(x.teacherName)}</td>
+<td>${esc(x.bookName)}</td>
+<td>${esc(x.quality)}</td>
+<td>${x.quantity}</td>
+</tr>`).join("")}
+</table>
+
+<h3>Student Distribution Details</h3>
+<table border="1">
+<tr>
+<th>No.</th><th>Date</th><th>Student ID</th>
+<th>Student</th><th>Class</th><th>Teacher</th>
+<th>Book</th><th>Quality</th><th>Quantity</th>
+</tr>
+${studentHistory.map((x,i)=>`
+<tr>
+<td>${i+1}</td><td>${esc(x.date)}</td>
+<td>${esc(x.studentId)}</td>
+<td>${esc(x.studentName)}</td>
+<td>${esc(x.studentClass)}</td>
+<td>${esc(x.teacherName)}</td>
+<td>${esc(x.bookName)}</td>
+<td>${esc(x.quality)}</td>
+<td>${x.quantity}</td>
+</tr>`).join("")}
+</table>
+`;
+
+let blob=new Blob(
+['\ufeff'+rows],
+{type:'application/vnd.ms-excel'}
+);
+
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+
+a.href=url;
+a.download="CT_Book_Distribution_Report.xls";
+a.click();
+
+URL.revokeObjectURL(url);
 }
 
 function showAll(){
