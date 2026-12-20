@@ -298,10 +298,13 @@ footer{
  
 
 <!-- STOCK OUT -->
+ 
 <section id="stockOutPage" class="page">
 <div class="card">
 <h2>Stock Out – Issue Request</h2>
 <p>Meeshaan raggaasisa lama arganne hanga raggaasifamutti hin hir'atu.</p>
+
+<input type="hidden" id="editStockOutId">
 
 <label>Select Item</label>
 <select id="outItem" onchange="showAvailable()"></select>
@@ -324,8 +327,27 @@ footer{
 <input type="date" id="outDate">
 
 <button class="btn orange" onclick="requestStock()">Submit Issue Request</button>
+<button class="btn" onclick="clearStockOutForm()">Clear Form</button>
+</div>
+
+<div class="card">
+<h2>Stock Out Requests</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Item</th>
+<th>Quantity</th>
+<th>Requested By</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="stockOutTable"></tbody>
+</table>
 </div>
 </section>
+
 
 <!-- APPROVAL -->
 <section id="approvalPage" class="page">
@@ -685,6 +707,19 @@ function clearStockInForm(){
  document.getElementById("inDate").value=today();
  document.getElementById("inRemark").value="";
 }
+ 
+function clearStockOutForm(){
+ document.getElementById("editStockOutId").value="";
+ document.getElementById("outItem").value="";
+ document.getElementById("outQuantity").value="";
+ document.getElementById("outDepartment").value="";
+ document.getElementById("outRequestedBy").value="";
+ document.getElementById("outPurpose").value="";
+ document.getElementById("outDate").value=today();
+
+ showAvailable();
+}
+
 
 function receiveStock(){
  let editId=document.getElementById("editStockInId").value;
@@ -820,7 +855,9 @@ function showAvailable(){
  document.getElementById("availableStock").textContent=b.balance;
 }
 
+
 function requestStock(){
+ let editId=document.getElementById("editStockOutId").value;
  let itemId=document.getElementById("outItem").value;
  let quantity=Number(document.getElementById("outQuantity").value);
  let department=document.getElementById("outDepartment").value.trim();
@@ -838,7 +875,7 @@ function requestStock(){
  let available=itemBalance(itemId).balance;
 
  let reserved=storeData.requests
- .filter(r=>r.itemId===itemId&&r.status==="PENDING")
+ .filter(r=>r.itemId===itemId&&r.status==="PENDING"&&r.id!==editId)
  .reduce((sum,r)=>sum+Number(r.quantity),0);
 
  if(quantity>available-reserved){
@@ -846,6 +883,26 @@ function requestStock(){
  return;
  }
 
+ if(editId){
+ let request=storeData.requests.find(r=>r.id===editId);
+
+ if(!request||request.status!=="PENDING"){
+ alert("Only pending requests can be edited.");
+ return;
+ }
+
+ request.itemId=itemId;
+ request.quantity=quantity;
+ request.department=department;
+ request.person=person;
+ request.purpose=purpose;
+ request.date=date;
+
+ request.storeApproved=false;
+ request.directorApproved=false;
+ request.storeOfficer="";
+ request.directorOfficer="";
+ }else{
  storeData.requests.push({
  id:uid(),
  itemId,
@@ -861,18 +918,15 @@ function requestStock(){
  directorOfficer:"",
  createdAt:new Date().toISOString()
  });
+ }
 
  saveData();
-
- document.getElementById("outQuantity").value="";
- document.getElementById("outDepartment").value="";
- document.getElementById("outRequestedBy").value="";
- document.getElementById("outPurpose").value="";
- document.getElementById("outDate").value=today();
-
+ clearStockOutForm();
  refreshAll();
- alert("Request submitted. It is waiting for two approvals.");
+
+ alert("Stock Out request saved successfully.");
 }
+ 
 
 // =============================
 // APPROVAL PROCESS
@@ -962,6 +1016,68 @@ function rejectRequest(id){
 
  saveData();
  refreshAll();
+}
+
+function showStockOut(){
+ let table=document.getElementById("stockOutTable");
+ if(!table)return;
+
+ table.innerHTML=storeData.requests.slice().reverse().map(r=>{
+ let item=itemById(r.itemId);
+
+ return `<tr>
+ <td>${safe(r.date)}</td>
+ <td>${safe(item?item.name:"Deleted item")}</td>
+ <td>${r.quantity}</td>
+ <td>${safe(r.person)}</td>
+ <td>${safe(r.status)}</td>
+ <td>
+ ${r.status==="PENDING"?
+ `<button class="btn" onclick="editStockOut('${r.id}')">Edit</button>
+ <button class="btn red" onclick="deleteStockOut('${r.id}')">Delete</button>`:
+ "Locked"}
+ </td>
+ </tr>`;
+ }).join("")||'<tr><td colspan="6">No requests found.</td></tr>';
+}
+
+function editStockOut(id){
+ let r=storeData.requests.find(x=>x.id===id);
+
+ if(!r||r.status!=="PENDING"){
+ alert("Only pending requests can be edited.");
+ return;
+ }
+
+ document.getElementById("editStockOutId").value=r.id;
+ document.getElementById("outItem").value=r.itemId;
+ document.getElementById("outQuantity").value=r.quantity;
+ document.getElementById("outDepartment").value=r.department;
+ document.getElementById("outRequestedBy").value=r.person;
+ document.getElementById("outPurpose").value=r.purpose;
+ document.getElementById("outDate").value=r.date;
+
+ showAvailable();
+
+ document.getElementById("stockOutPage").scrollIntoView();
+}
+
+function deleteStockOut(id){
+ let r=storeData.requests.find(x=>x.id===id);
+
+ if(!r||r.status!=="PENDING"){
+ alert("Only pending requests can be deleted.");
+ return;
+ }
+
+ if(!confirm("Delete this Stock Out request?"))return;
+
+ storeData.requests=storeData.requests.filter(x=>x.id!==id);
+
+ saveData();
+ refreshAll();
+
+ alert("Stock Out request deleted successfully.");
 }
 
 function showApprovals(){
@@ -1211,6 +1327,7 @@ function refreshAll(){
  showBalance();
  showRecords();
  showStockIn();
+ showStockOut();
  showReport();
 }
  
