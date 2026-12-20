@@ -243,9 +243,12 @@ footer{
 </section>
 
 <!-- STOCK IN -->
+
 <section id="stockInPage" class="page">
 <div class="card">
 <h2>Stock In – Receive Materials</h2>
+
+<input type="hidden" id="editStockInId">
 
 <label>Select Item</label>
 <select id="inItem"></select>
@@ -269,8 +272,30 @@ footer{
 <textarea id="inRemark"></textarea>
 
 <button class="btn green" onclick="receiveStock()">Save Stock In</button>
+<button class="btn gray" onclick="clearStockInForm()">Clear</button>
+</div>
+
+<div class="card">
+<h3>Stock In Records</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Item</th>
+<th>Quantity</th>
+<th>Source</th>
+<th>Received By</th>
+<th>Reference</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="stockInTable"></tbody>
+</table>
+</div>
 </div>
 </section>
+ 
 
 <!-- STOCK OUT -->
 <section id="stockOutPage" class="page">
@@ -632,7 +657,20 @@ function showItems(){
 // STOCK IN
 // =============================
 
+
+function clearStockInForm(){
+ document.getElementById("editStockInId").value="";
+ document.getElementById("inItem").value="";
+ document.getElementById("inQuantity").value="";
+ document.getElementById("inSource").value="";
+ document.getElementById("inReceivedBy").value="";
+ document.getElementById("inReference").value="";
+ document.getElementById("inDate").value=today();
+ document.getElementById("inRemark").value="";
+}
+
 function receiveStock(){
+ let editId=document.getElementById("editStockInId").value;
  let itemId=document.getElementById("inItem").value;
  let quantity=Number(document.getElementById("inQuantity").value);
  let source=document.getElementById("inSource").value.trim();
@@ -646,6 +684,22 @@ function receiveStock(){
  return;
  }
 
+ if(editId){
+ let transaction=storeData.transactions.find(t=>t.id===editId);
+
+ if(!transaction||transaction.type!=="IN"){
+ alert("Stock In record not found.");
+ return;
+ }
+
+ transaction.itemId=itemId;
+ transaction.quantity=quantity;
+ transaction.date=date;
+ transaction.person=person;
+ transaction.reference=reference;
+ transaction.details="Source: "+source+"; "+remark;
+
+ }else{
  storeData.transactions.push({
  id:uid(),
  itemId,
@@ -656,19 +710,88 @@ function receiveStock(){
  reference,
  details:"Source: "+source+"; "+remark
  });
+ }
 
  saveData();
-
- document.getElementById("inQuantity").value="";
- document.getElementById("inSource").value="";
- document.getElementById("inReceivedBy").value="";
- document.getElementById("inReference").value="";
- document.getElementById("inRemark").value="";
- document.getElementById("inDate").value=today();
-
+ clearStockInForm();
  refreshAll();
- alert("Stock received successfully.");
+
+ alert(editId?"Stock In updated successfully.":"Stock received successfully.");
 }
+
+function editStockIn(id){
+ let t=storeData.transactions.find(x=>x.id===id&&x.type==="IN");
+ if(!t)return;
+
+ document.getElementById("editStockInId").value=t.id;
+ document.getElementById("inItem").value=t.itemId;
+ document.getElementById("inQuantity").value=t.quantity;
+ document.getElementById("inReceivedBy").value=t.person;
+ document.getElementById("inReference").value=t.reference||"";
+ document.getElementById("inDate").value=t.date;
+
+ let details=t.details||"";
+ let parts=details.match(/^Source:\s*(.*?);(?:\s*(.*))?$/);
+
+ document.getElementById("inSource").value=parts?parts[1]:"";
+ document.getElementById("inRemark").value=parts?(parts[2]||""):details;
+
+ document.getElementById("inItem").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteStockIn(id){
+ let t=storeData.transactions.find(x=>x.id===id&&x.type==="IN");
+ if(!t)return;
+
+ let otherOut=storeData.transactions
+ .filter(x=>x.itemId===t.itemId&&x.type==="OUT")
+ .reduce((sum,x)=>sum+Number(x.quantity),0);
+
+ let otherIn=storeData.transactions
+ .filter(x=>x.itemId===t.itemId&&x.type==="IN"&&x.id!==id)
+ .reduce((sum,x)=>sum+Number(x.quantity),0);
+
+ if(otherIn-otherOut<0){
+ alert("This record cannot be deleted because issued stock depends on it.");
+ return;
+ }
+
+ if(!confirm("Delete this Stock In record?"))return;
+
+ storeData.transactions=storeData.transactions.filter(x=>x.id!==id);
+
+ saveData();
+ refreshAll();
+ alert("Stock In record deleted.");
+}
+
+function showStockIn(){
+ let rows=storeData.transactions
+ .filter(t=>t.type==="IN")
+ .slice()
+ .reverse();
+
+ document.getElementById("stockInTable").innerHTML=rows.map(t=>{
+ let item=itemById(t.itemId);
+ let details=t.details||"";
+ let source=details.startsWith("Source:")?
+ details.split(";")[0].replace("Source:","").trim():"";
+
+ return `<tr>
+ <td>${safe(t.date)}</td>
+ <td>${safe(item?item.name:"Deleted item")}</td>
+ <td>${t.quantity}</td>
+ <td>${safe(source)}</td>
+ <td>${safe(t.person)}</td>
+ <td>${safe(t.reference)}</td>
+ <td>
+ <button class="btn" onclick="editStockIn('${t.id}')">Edit</button>
+ <button class="btn red" onclick="deleteStockIn('${t.id}')">Delete</button>
+ </td>
+ </tr>`;
+ }).join("")||'<tr><td colspan="7">No Stock In records found.</td></tr>';
+}
+ 
 
 // =============================
 // STOCK OUT REQUEST
@@ -1049,6 +1172,7 @@ function loadItemSelects(){
  document.getElementById("outItem").innerHTML=options;
 }
 
+
 function refreshAll(){
  showDashboard();
  showItems();
@@ -1057,8 +1181,10 @@ function refreshAll(){
  showApprovals();
  showBalance();
  showRecords();
+ showStockIn();
  showReport();
 }
+ 
 
 function showAll(){
  readData();
