@@ -461,21 +461,33 @@ let storeData = {
  requests: []
 };
 
+ 
 function readData(){
  try{
- let saved = localStorage.getItem(STORE_KEY);
+ let saved=localStorage.getItem(STORE_KEY);
+
  if(saved){
- let parsed = JSON.parse(saved);
- storeData = {
- items: Array.isArray(parsed.items)?parsed.items:[],
- transactions: Array.isArray(parsed.transactions)?parsed.transactions:[],
- requests: Array.isArray(parsed.requests)?parsed.requests:[]
+ let parsed=JSON.parse(saved);
+
+ storeData={
+ items:Array.isArray(parsed.items)?parsed.items:[],
+ transactions:Array.isArray(parsed.transactions)?parsed.transactions:[],
+ requests:Array.isArray(parsed.requests)?parsed.requests:[]
+ };
+ }else{
+ storeData={
+ items:[],
+ transactions:[],
+ requests:[]
  };
  }
+
  }catch(e){
+ console.error("Store data error:",e);
  alert("Store data could not be read.");
  }
 }
+
 
 function saveData(){
  localStorage.setItem(STORE_KEY,JSON.stringify(storeData));
@@ -549,7 +561,9 @@ function clearItemForm(){
  document.getElementById("itemDescription").value="";
 }
 
+ 
 function saveItem(){
+
  let id=document.getElementById("editItemId").value;
  let code=document.getElementById("itemCode").value.trim();
  let name=document.getElementById("itemName").value.trim();
@@ -564,7 +578,7 @@ function saveItem(){
  }
 
  let duplicate=storeData.items.find(x=>
- x.code.toLowerCase()===code.toLowerCase() && x.id!==id
+ String(x.code).toLowerCase()===code.toLowerCase() && x.id!==id
  );
 
  if(duplicate){
@@ -574,7 +588,8 @@ function saveItem(){
 
  if(id){
  let item=itemById(id);
- if(!item) return;
+ if(!item)return;
+
  item.code=code;
  item.name=name;
  item.category=category;
@@ -593,8 +608,10 @@ function saveItem(){
  saveData();
  clearItemForm();
  refreshAll();
+
  alert("Item saved successfully.");
 }
+
 
 function editItem(id){
  let item=itemById(id);
@@ -1162,15 +1179,23 @@ function showDashboard(){
 // REFRESH ALL
 // =============================
 
+ 
 function loadItemSelects(){
- let options='<option value="">Select Item</option>'+
- storeData.items.map(x=>
- `<option value="${x.id}">${safe(x.code)} - ${safe(x.name)}</option>`
- ).join("");
+ let inSelect=document.getElementById("inItem");
+ let outSelect=document.getElementById("outItem");
 
- document.getElementById("inItem").innerHTML=options;
- document.getElementById("outItem").innerHTML=options;
+ if(!inSelect||!outSelect)return;
+
+ let options='<option value="">Select Item</option>';
+
+ storeData.items.forEach(x=>{
+ options+=`<option value="${safe(x.id)}">${safe(x.code)} - ${safe(x.name)}</option>`;
+ });
+
+ inSelect.innerHTML=options;
+ outSelect.innerHTML=options;
 }
+
 
 
 function refreshAll(){
