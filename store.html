@@ -1,0 +1,1076 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Store Management</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#172033;
+}
+header{
+ background:#12345a;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0}
+nav{
+ background:#1d4d78;
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ padding:8px;
+ gap:6px;
+}
+nav button{
+ background:#fff;
+ color:#12345a;
+ border:0;
+ padding:10px 13px;
+ border-radius:5px;
+ cursor:pointer;
+ font-weight:bold;
+}
+nav button:hover{background:#dbeafe}
+main{padding:15px;max-width:1200px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.card{
+ background:white;
+ padding:16px;
+ border-radius:9px;
+ margin-bottom:15px;
+ box-shadow:0 2px 7px #0001;
+}
+h2{color:#12345a;margin-top:0}
+h3{color:#1d4d78}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:12px;
+}
+.stat{
+ background:#e8f1fb;
+ border-left:5px solid #2563eb;
+ padding:17px;
+ border-radius:7px;
+}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+input,select,textarea{
+ width:100%;
+ padding:11px;
+ border:1px solid #cbd5e1;
+ border-radius:5px;
+ margin:6px 0 12px;
+ font-size:15px;
+}
+label{font-weight:bold;font-size:14px}
+button{
+ cursor:pointer;
+}
+.btn{
+ border:0;
+ padding:10px 15px;
+ border-radius:5px;
+ background:#1d4ed8;
+ color:white;
+ margin:3px;
+}
+.btn:hover{opacity:.85}
+.green{background:#15803d}
+.red{background:#dc2626}
+.orange{background:#d97706}
+.gray{background:#475569}
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:650px;
+}
+th,td{
+ border:1px solid #dbe2ea;
+ padding:9px;
+ text-align:left;
+ font-size:14px;
+}
+th{background:#e8f1fb}
+.table-wrap{overflow-x:auto}
+.status{
+ padding:4px 8px;
+ border-radius:4px;
+ font-weight:bold;
+ font-size:12px;
+}
+.pending{background:#fef3c7;color:#92400e}
+.approved{background:#dcfce7;color:#166534}
+.rejected{background:#fee2e2;color:#991b1b}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#64748b;
+}
+.small{font-size:13px;color:#64748b}
+@media print{
+ nav,.no-print,button{display:none!important}
+ body{background:white}
+ .page{display:none!important}
+ #reportPage{display:block!important}
+ .card{box-shadow:none}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>CT STORE MANAGEMENT</h1>
+<p>School Store and Equipment Management System</p>
+</header>
+
+<nav class="no-print">
+<button onclick="openPage('dashboardPage')">Dashboard</button>
+<button onclick="openPage('itemsPage')">Item Registration</button>
+<button onclick="openPage('stockInPage')">Stock In</button>
+<button onclick="openPage('stockOutPage')">Stock Out</button>
+<button onclick="openPage('approvalPage')">Approvals</button>
+<button onclick="openPage('balancePage')">Stock Balance</button>
+<button onclick="openPage('recordsPage')">Records</button>
+<button onclick="openPage('reportPage')">Reports</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="page active">
+<div class="card">
+<h2>Store Dashboard</h2>
+<p>Overview of school store activities.</p>
+<div class="grid">
+<div class="stat">Registered Items<strong id="totalItems">0</strong></div>
+<div class="stat">Total Stock<strong id="totalStock">0</strong></div>
+<div class="stat">Pending Requests<strong id="pendingRequests">0</strong></div>
+<div class="stat">Approved Issues<strong id="approvedIssues">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Recent Transactions</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th><th>Item</th><th>Type</th>
+<th>Quantity</th><th>Reference</th>
+</tr>
+</thead>
+<tbody id="dashboardRecords"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- ITEM REGISTRATION -->
+<section id="itemsPage" class="page">
+<div class="card">
+<h2>Item Registration</h2>
+
+<input type="hidden" id="editItemId">
+
+<label>Item Code</label>
+<input id="itemCode" placeholder="Example: CT-001">
+
+<label>Item Name</label>
+<input id="itemName" placeholder="Enter item name">
+
+<label>Category</label>
+<select id="itemCategory">
+<option value="">Select Category</option>
+<option>Stationery</option>
+<option>Furniture</option>
+<option>Teaching Materials</option>
+<option>Electronics</option>
+<option>Cleaning Materials</option>
+<option>Sports Materials</option>
+<option>Laboratory Materials</option>
+<option>Other</option>
+</select>
+
+<label>Unit</label>
+<select id="itemUnit">
+<option>Piece</option>
+<option>Box</option>
+<option>Packet</option>
+<option>Carton</option>
+<option>Set</option>
+<option>Kg</option>
+<option>Liter</option>
+<option>Meter</option>
+<option>Other</option>
+</select>
+
+<label>Minimum Stock Alert</label>
+<input type="number" id="minimumStock" min="0" value="5">
+
+<label>Description</label>
+<textarea id="itemDescription" rows="2"></textarea>
+
+<button class="btn green" onclick="saveItem()">Save Item</button>
+<button class="btn gray" onclick="clearItemForm()">Clear</button>
+</div>
+
+<div class="card">
+<h3>Registered Items</h3>
+<input id="itemSearch" placeholder="Search item..." oninput="showItems()">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Code</th><th>Item</th><th>Category</th>
+<th>Unit</th><th>Balance</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="itemsTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- STOCK IN -->
+<section id="stockInPage" class="page">
+<div class="card">
+<h2>Stock In – Receive Materials</h2>
+
+<label>Select Item</label>
+<select id="inItem"></select>
+
+<label>Quantity Received</label>
+<input type="number" id="inQuantity" min="1">
+
+<label>Source / Supplier</label>
+<input id="inSource" placeholder="Supplier or source">
+
+<label>Received By</label>
+<input id="inReceivedBy" placeholder="Name of receiver">
+
+<label>Reference Number</label>
+<input id="inReference" placeholder="Receipt / Voucher number">
+
+<label>Date</label>
+<input type="date" id="inDate">
+
+<label>Remark</label>
+<textarea id="inRemark"></textarea>
+
+<button class="btn green" onclick="receiveStock()">Save Stock In</button>
+</div>
+</section>
+
+<!-- STOCK OUT -->
+<section id="stockOutPage" class="page">
+<div class="card">
+<h2>Stock Out – Issue Request</h2>
+<p>Meeshaan raggaasisa lama arganne hanga raggaasifamutti hin hir'atu.</p>
+
+<label>Select Item</label>
+<select id="outItem" onchange="showAvailable()"></select>
+
+<p>Available Stock: <strong id="availableStock">0</strong></p>
+
+<label>Quantity Requested</label>
+<input type="number" id="outQuantity" min="1">
+
+<label>Department / Class</label>
+<input id="outDepartment" placeholder="Department or class">
+
+<label>Requested By</label>
+<input id="outRequestedBy" placeholder="Name of requester">
+
+<label>Purpose</label>
+<textarea id="outPurpose" placeholder="Reason for requesting the item"></textarea>
+
+<label>Date</label>
+<input type="date" id="outDate">
+
+<button class="btn orange" onclick="requestStock()">Submit Issue Request</button>
+</div>
+</section>
+
+<!-- APPROVAL -->
+<section id="approvalPage" class="page">
+<div class="card">
+<h2>Stock Issue Approval</h2>
+<p>Gaaffiin meeshaa baasuuf dhiyaatu raggaasisa lama barbaada.</p>
+
+<label>Approving Officer</label>
+<select id="approvalRole">
+<option value="store">Store Responsible</option>
+<option value="director">Director</option>
+</select>
+
+<label>Officer Name</label>
+<input id="approvalName" placeholder="Enter officer name">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th><th>Item</th><th>Quantity</th>
+<th>Requested By</th><th>Purpose</th>
+<th>Store Approval</th><th>Director Approval</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="approvalTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- BALANCE -->
+<section id="balancePage" class="page">
+<div class="card">
+<h2>Stock Balance</h2>
+<input id="balanceSearch" placeholder="Search stock..." oninput="showBalance()">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Code</th><th>Item</th><th>Category</th>
+<th>Unit</th><th>Total In</th><th>Total Out</th>
+<th>Balance</th><th>Status</th>
+</tr>
+</thead>
+<tbody id="balanceTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- RECORDS -->
+<section id="recordsPage" class="page">
+<div class="card">
+<h2>Transaction Records</h2>
+
+<label>Search</label>
+<input id="recordSearch" placeholder="Search records..." oninput="showRecords()">
+
+<label>Transaction Type</label>
+<select id="recordType" onchange="showRecords()">
+<option value="">All Transactions</option>
+<option value="IN">Stock In</option>
+<option value="OUT">Stock Out</option>
+</select>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th><th>Item</th><th>Type</th>
+<th>Quantity</th><th>Person</th><th>Reference</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody id="recordsTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- REPORT -->
+<section id="reportPage" class="page">
+<div class="card">
+<h2>Store Management Reports</h2>
+
+<label>From Date</label>
+<input type="date" id="reportFrom">
+
+<label>To Date</label>
+<input type="date" id="reportTo">
+
+<button class="btn" onclick="showReport()">Generate Report</button>
+<button class="btn green" onclick="exportReportExcel()">Export Excel</button>
+<button class="btn orange" onclick="exportReportPDF()">Export PDF / Print</button>
+
+<div id="reportContent">
+<h3>CT STORE MANAGEMENT REPORT</h3>
+<p id="reportDate"></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th><th>Item</th><th>Type</th>
+<th>Quantity</th><th>Person</th><th>Reference</th>
+</tr>
+</thead>
+<tbody id="reportTable"></tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer>
+CT SCHOOL MANAGEMENT SYSTEM
+</footer>
+
+<script>
+// =============================
+// DATA STORAGE
+// =============================
+
+const STORE_KEY = "ct_store_management_v1";
+
+let storeData = {
+ items: [],
+ transactions: [],
+ requests: []
+};
+
+function readData(){
+ try{
+ let saved = localStorage.getItem(STORE_KEY);
+ if(saved){
+ let parsed = JSON.parse(saved);
+ storeData = {
+ items: Array.isArray(parsed.items)?parsed.items:[],
+ transactions: Array.isArray(parsed.transactions)?parsed.transactions:[],
+ requests: Array.isArray(parsed.requests)?parsed.requests:[]
+ };
+ }
+ }catch(e){
+ alert("Store data could not be read.");
+ }
+}
+
+function saveData(){
+ localStorage.setItem(STORE_KEY,JSON.stringify(storeData));
+}
+
+function uid(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,function(c){
+ return {
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c];
+ });
+}
+
+function itemById(id){
+ return storeData.items.find(x=>x.id===id);
+}
+
+function itemBalance(id){
+ let totalIn=0;
+ let totalOut=0;
+
+ storeData.transactions.forEach(t=>{
+ if(t.itemId===id){
+ if(t.type==="IN") totalIn+=Number(t.quantity);
+ if(t.type==="OUT") totalOut+=Number(t.quantity);
+ }
+ });
+
+ return {
+ totalIn,
+ totalOut,
+ balance:totalIn-totalOut
+ };
+}
+
+// =============================
+// PAGE NAVIGATION
+// =============================
+
+function openPage(pageId){
+ document.querySelectorAll(".page").forEach(p=>{
+ p.classList.remove("active");
+ });
+ document.getElementById(pageId).classList.add("active");
+ refreshAll();
+}
+
+// =============================
+// ITEM REGISTRATION
+// =============================
+
+function clearItemForm(){
+ document.getElementById("editItemId").value="";
+ document.getElementById("itemCode").value="";
+ document.getElementById("itemName").value="";
+ document.getElementById("itemCategory").value="";
+ document.getElementById("itemUnit").value="Piece";
+ document.getElementById("minimumStock").value=5;
+ document.getElementById("itemDescription").value="";
+}
+
+function saveItem(){
+ let id=document.getElementById("editItemId").value;
+ let code=document.getElementById("itemCode").value.trim();
+ let name=document.getElementById("itemName").value.trim();
+ let category=document.getElementById("itemCategory").value;
+ let unit=document.getElementById("itemUnit").value;
+ let minimum=Number(document.getElementById("minimumStock").value);
+ let description=document.getElementById("itemDescription").value.trim();
+
+ if(!code||!name||!category){
+ alert("Please enter item code, name and category.");
+ return;
+ }
+
+ let duplicate=storeData.items.find(x=>
+ x.code.toLowerCase()===code.toLowerCase() && x.id!==id
+ );
+
+ if(duplicate){
+ alert("This item code already exists.");
+ return;
+ }
+
+ if(id){
+ let item=itemById(id);
+ if(!item) return;
+ item.code=code;
+ item.name=name;
+ item.category=category;
+ item.unit=unit;
+ item.minimum=Math.max(0,minimum);
+ item.description=description;
+ }else{
+ storeData.items.push({
+ id:uid(),
+ code,name,category,unit,
+ minimum:Math.max(0,minimum),
+ description
+ });
+ }
+
+ saveData();
+ clearItemForm();
+ refreshAll();
+ alert("Item saved successfully.");
+}
+
+function editItem(id){
+ let item=itemById(id);
+ if(!item) return;
+
+ document.getElementById("editItemId").value=item.id;
+ document.getElementById("itemCode").value=item.code;
+ document.getElementById("itemName").value=item.name;
+ document.getElementById("itemCategory").value=item.category;
+ document.getElementById("itemUnit").value=item.unit;
+ document.getElementById("minimumStock").value=item.minimum;
+ document.getElementById("itemDescription").value=item.description||"";
+
+ openPage("itemsPage");
+}
+
+function deleteItem(id){
+ let item=itemById(id);
+ if(!item) return;
+
+ let used=storeData.transactions.some(t=>t.itemId===id)||
+ storeData.requests.some(r=>r.itemId===id);
+
+ if(used){
+ alert("This item has transaction history. It cannot be deleted.");
+ return;
+ }
+
+ if(!confirm("Delete this item?")) return;
+
+ storeData.items=storeData.items.filter(x=>x.id!==id);
+ saveData();
+ refreshAll();
+}
+
+function showItems(){
+ let q=(document.getElementById("itemSearch").value||"").toLowerCase();
+
+ let rows=storeData.items.filter(x=>
+ (x.name+" "+x.code+" "+x.category).toLowerCase().includes(q)
+ );
+
+ document.getElementById("itemsTable").innerHTML=rows.map(x=>{
+ let b=itemBalance(x.id);
+ return `<tr>
+ <td>${safe(x.code)}</td>
+ <td>${safe(x.name)}</td>
+ <td>${safe(x.category)}</td>
+ <td>${safe(x.unit)}</td>
+ <td>${b.balance}</td>
+ <td>
+ <button class="btn" onclick="editItem('${x.id}')">Edit</button>
+ <button class="btn red" onclick="deleteItem('${x.id}')">Delete</button>
+ </td>
+ </tr>`;
+ }).join("")||'<tr><td colspan="6">No items found.</td></tr>';
+}
+
+// =============================
+// STOCK IN
+// =============================
+
+function receiveStock(){
+ let itemId=document.getElementById("inItem").value;
+ let quantity=Number(document.getElementById("inQuantity").value);
+ let source=document.getElementById("inSource").value.trim();
+ let person=document.getElementById("inReceivedBy").value.trim();
+ let reference=document.getElementById("inReference").value.trim();
+ let date=document.getElementById("inDate").value;
+ let remark=document.getElementById("inRemark").value.trim();
+
+ if(!itemById(itemId)||!Number.isInteger(quantity)||quantity<=0||!person||!date){
+ alert("Select item, enter valid quantity, receiver and date.");
+ return;
+ }
+
+ storeData.transactions.push({
+ id:uid(),
+ itemId,
+ type:"IN",
+ quantity,
+ date,
+ person,
+ reference,
+ details:"Source: "+source+"; "+remark
+ });
+
+ saveData();
+
+ document.getElementById("inQuantity").value="";
+ document.getElementById("inSource").value="";
+ document.getElementById("inReceivedBy").value="";
+ document.getElementById("inReference").value="";
+ document.getElementById("inRemark").value="";
+ document.getElementById("inDate").value=today();
+
+ refreshAll();
+ alert("Stock received successfully.");
+}
+
+// =============================
+// STOCK OUT REQUEST
+// =============================
+
+function showAvailable(){
+ let id=document.getElementById("outItem").value;
+ let b=itemBalance(id);
+ document.getElementById("availableStock").textContent=b.balance;
+}
+
+function requestStock(){
+ let itemId=document.getElementById("outItem").value;
+ let quantity=Number(document.getElementById("outQuantity").value);
+ let department=document.getElementById("outDepartment").value.trim();
+ let person=document.getElementById("outRequestedBy").value.trim();
+ let purpose=document.getElementById("outPurpose").value.trim();
+ let date=document.getElementById("outDate").value;
+
+ let item=itemById(itemId);
+
+ if(!item||!Number.isInteger(quantity)||quantity<=0||!person||!purpose||!date){
+ alert("Please complete all required fields.");
+ return;
+ }
+
+ let available=itemBalance(itemId).balance;
+
+ let reserved=storeData.requests
+ .filter(r=>r.itemId===itemId&&r.status==="PENDING")
+ .reduce((sum,r)=>sum+Number(r.quantity),0);
+
+ if(quantity>available-reserved){
+ alert("Insufficient available stock. Pending requests are also reserved.");
+ return;
+ }
+
+ storeData.requests.push({
+ id:uid(),
+ itemId,
+ quantity,
+ department,
+ person,
+ purpose,
+ date,
+ status:"PENDING",
+ storeApproved:false,
+ directorApproved:false,
+ storeOfficer:"",
+ directorOfficer:"",
+ createdAt:new Date().toISOString()
+ });
+
+ saveData();
+
+ document.getElementById("outQuantity").value="";
+ document.getElementById("outDepartment").value="";
+ document.getElementById("outRequestedBy").value="";
+ document.getElementById("outPurpose").value="";
+ document.getElementById("outDate").value=today();
+
+ refreshAll();
+ alert("Request submitted. It is waiting for two approvals.");
+}
+
+// =============================
+// APPROVAL PROCESS
+// =============================
+
+function approveRequest(id){
+ let role=document.getElementById("approvalRole").value;
+ let officer=document.getElementById("approvalName").value.trim();
+
+ if(!officer){
+ alert("Enter approving officer name.");
+ return;
+ }
+
+ let request=storeData.requests.find(r=>r.id===id);
+ if(!request||request.status!=="PENDING") return;
+
+ if(role==="store"){
+ if(request.storeApproved){
+ alert("Store Responsible has already approved.");
+ return;
+ }
+ request.storeApproved=true;
+ request.storeOfficer=officer;
+ }else{
+ if(request.directorApproved){
+ alert("Director has already approved.");
+ return;
+ }
+ request.directorApproved=true;
+ request.directorOfficer=officer;
+ }
+
+ if(request.storeApproved&&request.directorApproved){
+ let balance=itemBalance(request.itemId).balance;
+
+ if(request.quantity>balance){
+ request.status="REJECTED";
+ request.reason="Insufficient stock at final approval.";
+ }else{
+ request.status="APPROVED";
+
+ let item=itemById(request.itemId);
+
+ storeData.transactions.push({
+ id:uid(),
+ itemId:request.itemId,
+ type:"OUT",
+ quantity:request.quantity,
+ date:today(),
+ person:request.person,
+ reference:"ISSUE-"+request.id.slice(0,8),
+ details:"Issued to "+request.department+
+ ". Purpose: "+request.purpose+
+ ". Store approval: "+request.storeOfficer+
+ ". Director approval: "+request.directorOfficer
+ });
+ }
+ }
+
+ saveData();
+ refreshAll();
+
+ alert(request.status==="APPROVED"?
+ "Both approvals completed. Stock issued.":
+ request.status==="REJECTED"?
+ "Request rejected due to insufficient stock.":
+ "Approval saved. Waiting for the other officer.");
+}
+
+function rejectRequest(id){
+ let role=document.getElementById("approvalRole").value;
+ let officer=document.getElementById("approvalName").value.trim();
+
+ if(!officer){
+ alert("Enter approving officer name.");
+ return;
+ }
+
+ let request=storeData.requests.find(r=>r.id===id);
+ if(!request||request.status!=="PENDING") return;
+
+ if(!confirm("Reject this stock issue request?")) return;
+
+ request.status="REJECTED";
+ request.reason="Rejected by "+role+" ("+officer+")";
+
+ saveData();
+ refreshAll();
+}
+
+function showApprovals(){
+ document.getElementById("approvalTable").innerHTML=
+ storeData.requests.map(r=>{
+ let item=itemById(r.itemId);
+ return `<tr>
+ <td>${safe(r.date)}</td>
+ <td>${safe(item?item.name:"Deleted item")}</td>
+ <td>${r.quantity}</td>
+ <td>${safe(r.person)}</td>
+ <td>${safe(r.purpose)}</td>
+ <td>${r.storeApproved?"Approved: "+safe(r.storeOfficer):"Pending"}</td>
+ <td>${r.directorApproved?"Approved: "+safe(r.directorOfficer):"Pending"}</td>
+ <td>
+ <span class="status ${r.status==="PENDING"?"pending":r.status==="APPROVED"?"approved":"rejected"}">${r.status}</span>
+ ${r.status==="PENDING"?
+ `<button class="btn green" onclick="approveRequest('${r.id}')">Approve</button>
+ <button class="btn red" onclick="rejectRequest('${r.id}')">Reject</button>`:""}
+ </td>
+ </tr>`;
+ }).join("")||'<tr><td colspan="8">No requests found.</td></tr>';
+}
+
+// =============================
+// STOCK BALANCE
+// =============================
+
+function showBalance(){
+ let q=(document.getElementById("balanceSearch").value||"").toLowerCase();
+
+ let rows=storeData.items.filter(x=>
+ (x.name+" "+x.code+" "+x.category).toLowerCase().includes(q)
+ );
+
+ document.getElementById("balanceTable").innerHTML=rows.map(x=>{
+ let b=itemBalance(x.id);
+ let low=b.balance<=Number(x.minimum);
+ return `<tr>
+ <td>${safe(x.code)}</td>
+ <td>${safe(x.name)}</td>
+ <td>${safe(x.category)}</td>
+ <td>${safe(x.unit)}</td>
+ <td>${b.totalIn}</td>
+ <td>${b.totalOut}</td>
+ <td><strong>${b.balance}</strong></td>
+ <td>${low?
+ '<span class="status rejected">Low Stock</span>':
+ '<span class="status approved">Available</span>'}</td>
+ </tr>`;
+ }).join("")||'<tr><td colspan="8">No items found.</td></tr>';
+}
+
+// =============================
+// TRANSACTION RECORDS
+// =============================
+
+function showRecords(){
+ let q=(document.getElementById("recordSearch").value||"").toLowerCase();
+ let type=document.getElementById("recordType").value;
+
+ let rows=storeData.transactions.filter(t=>{
+ let item=itemById(t.itemId);
+ let text=(item?item.name+" "+item.code:"")+" "+t.person+" "+t.reference+" "+t.details;
+ return text.toLowerCase().includes(q)&&(!type||t.type===type);
+ }).slice().reverse();
+
+ document.getElementById("recordsTable").innerHTML=rows.map(t=>{
+ let item=itemById(t.itemId);
+ return `<tr>
+ <td>${safe(t.date)}</td>
+ <td>${safe(item?item.name:"Deleted item")}</td>
+ <td>${t.type==="IN"?"Stock In":"Stock Out"}</td>
+ <td>${t.quantity}</td>
+ <td>${safe(t.person)}</td>
+ <td>${safe(t.reference)}</td>
+ <td>${safe(t.details)}</td>
+ </tr>`;
+ }).join("")||'<tr><td colspan="7">No transactions found.</td></tr>';
+}
+
+// =============================
+// REPORTS
+// =============================
+
+function getReportRows(){
+ let from=document.getElementById("reportFrom").value;
+ let to=document.getElementById("reportTo").value;
+
+ return storeData.transactions.filter(t=>
+ (!from||t.date>=from)&&(!to||t.date<=to)
+ );
+}
+
+function showReport(){
+ let rows=getReportRows();
+
+ document.getElementById("reportDate").textContent=
+ "Generated: "+today();
+
+ document.getElementById("reportTable").innerHTML=rows.map(t=>{
+ let item=itemById(t.itemId);
+ return `<tr>
+ <td>${safe(t.date)}</td>
+ <td>${safe(item?item.name:"Deleted item")}</td>
+ <td>${t.type==="IN"?"Stock In":"Stock Out"}</td>
+ <td>${t.quantity}</td>
+ <td>${safe(t.person)}</td>
+ <td>${safe(t.reference)}</td>
+ </tr>`;
+ }).join("")||'<tr><td colspan="6">No report data.</td></tr>';
+}
+
+function exportReportPDF(){
+ showReport();
+ let content=document.getElementById("reportContent").innerHTML;
+ let win=window.open("","","width=900,height=700");
+
+ if(!win){
+ alert("Allow pop-ups in your browser to print the report.");
+ return;
+ }
+
+ win.document.write(`
+ <html><head><title>CT Store Report</title>
+ <style>
+ body{font-family:Arial;padding:20px}
+ h3{text-align:center}
+ table{width:100%;border-collapse:collapse}
+ th,td{border:1px solid #777;padding:8px;text-align:left}
+ th{background:#eee}
+ </style></head><body>
+ ${content}
+ </body></html>`);
+
+ win.document.close();
+ win.focus();
+ win.print();
+}
+
+function exportReportExcel(){
+ let rows=getReportRows();
+
+ let html=`<html><head><meta charset="UTF-8"></head><body>
+ <h2>CT STORE MANAGEMENT REPORT</h2>
+ <table border="1">
+ <tr><th>Date</th><th>Item</th><th>Type</th>
+ <th>Quantity</th><th>Person</th><th>Reference</th><th>Details</th></tr>`;
+
+ rows.forEach(t=>{
+ let item=itemById(t.itemId);
+ html+=`<tr>
+ <td>${safe(t.date)}</td>
+ <td>${safe(item?item.name:"Deleted item")}</td>
+ <td>${t.type==="IN"?"Stock In":"Stock Out"}</td>
+ <td>${t.quantity}</td>
+ <td>${safe(t.person)}</td>
+ <td>${safe(t.reference)}</td>
+ <td>${safe(t.details)}</td>
+ </tr>`;
+ });
+
+ html+="</table></body></html>";
+
+ let blob=new Blob(["\ufeff",html],{
+ type:"application/vnd.ms-excel"
+ });
+
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");
+ a.href=url;
+ a.download="CT_Store_Report.xls";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ URL.revokeObjectURL(url);
+}
+
+// =============================
+// DASHBOARD
+// =============================
+
+function showDashboard(){
+ document.getElementById("totalItems").textContent=storeData.items.length;
+
+ let total=0;
+ storeData.items.forEach(x=>{
+ total+=itemBalance(x.id).balance;
+ });
+
+ document.getElementById("totalStock").textContent=total;
+
+ document.getElementById("pendingRequests").textContent=
+ storeData.requests.filter(r=>r.status==="PENDING").length;
+
+ document.getElementById("approvedIssues").textContent=
+ storeData.requests.filter(r=>r.status==="APPROVED").length;
+
+ let rows=storeData.transactions.slice().reverse().slice(0,10);
+
+ document.getElementById("dashboardRecords").innerHTML=
+ rows.map(t=>{
+ let item=itemById(t.itemId);
+ return `<tr>
+ <td>${safe(t.date)}</td>
+ <td>${safe(item?item.name:"Deleted item")}</td>
+ <td>${t.type==="IN"?"Stock In":"Stock Out"}</td>
+ <td>${t.quantity}</td>
+ <td>${safe(t.reference)}</td>
+ </tr>`;
+ }).join("")||'<tr><td colspan="5">No transactions yet.</td></tr>';
+}
+
+// =============================
+// REFRESH ALL
+// =============================
+
+function loadItemSelects(){
+ let options='<option value="">Select Item</option>'+
+ storeData.items.map(x=>
+ `<option value="${x.id}">${safe(x.code)} - ${safe(x.name)}</option>`
+ ).join("");
+
+ document.getElementById("inItem").innerHTML=options;
+ document.getElementById("outItem").innerHTML=options;
+}
+
+function refreshAll(){
+ showDashboard();
+ showItems();
+ loadItemSelects();
+ showAvailable();
+ showApprovals();
+ showBalance();
+ showRecords();
+ showReport();
+}
+
+function showAll(){
+ readData();
+ document.getElementById("inDate").value=today();
+ document.getElementById("outDate").value=today();
+ document.getElementById("reportFrom").value="";
+ document.getElementById("reportTo").value="";
+ refreshAll();
+}
+
+showAll();
+
+</script>
+</body>
+</html>
