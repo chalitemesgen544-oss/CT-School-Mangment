@@ -1180,11 +1180,7 @@ function showDashboard(){
 // =============================
 
  
-function loadItemSelects(){
- let inSelect=document.getElementById("inItem");
- let outSelect=document.getElementById("outItem");
-
- if(!inSelect||!outSelect)return;
+ function loadItemSelects(){
 
  let options='<option value="">Select Item</option>';
 
@@ -1192,9 +1188,17 @@ function loadItemSelects(){
  options+=`<option value="${safe(x.id)}">${safe(x.code)} - ${safe(x.name)}</option>`;
  });
 
+ let inSelect=document.getElementById("inItem");
+ let outSelect=document.getElementById("outItem");
+
+ if(inSelect){
  inSelect.innerHTML=options;
+ }
+
+ if(outSelect){
  outSelect.innerHTML=options;
-}
+ }
+ }
 
 
 
