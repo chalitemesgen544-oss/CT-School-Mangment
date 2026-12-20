@@ -77,7 +77,7 @@ input[readonly]{background:#eef2f7}
 <div class="stat"><h2 id="dashC">0</h2>Grade C - Old</div>
 </div>
 </div>
-</section>
+ 
 
 <div class="card">
 <h3>Registered Books Overview</h3>
@@ -264,6 +264,27 @@ input[readonly]{background:#eef2f7}
 </table>
 </div>
 </div>
+ <!-- BOOK DISTRIBUTION REPORT -->
+<section id="reportPage" class="page"> 
+<div class="card">
+<h3>Book Distribution Report</h3>
+<button onclick="exportReportPDF()">Export Report PDF</button>
+<p>Book distribution summary and quality report.</p>
+
+<div class="stats">
+<div class="stat">
+<h2 id="reportTeacherTotal">0</h2>
+Books Given to Teachers
+</div>
+
+<div class="stat">
+<h2 id="reportStudentTotal">0</h2>
+Books Given to Students
+</div>
+</div>
+
+</div>
+</section>
 </section>
 
 </div>
@@ -752,6 +773,46 @@ books.map((b,i)=>`
 </tr>
 `).join("") ||
 '<tr><td colspan="8">No books registered.</td></tr>';
+function showReport(){
+readData();
+
+let teacherTotal=teacherHistory.reduce(
+(a,x)=>a+Number(x.quantity||0),0
+);
+
+let studentTotal=studentHistory.reduce(
+(a,x)=>a+Number(x.quantity||0),0
+);
+
+document.getElementById("reportTeacherTotal").textContent=teacherTotal;
+document.getElementById("reportStudentTotal").textContent=studentTotal;
+}
+function exportReportPDF(){
+let content=document.getElementById("reportPage").innerHTML;
+
+let win=window.open("","","width=900,height=700");
+
+win.document.write(`
+<html>
+<head>
+<title>CT Book Distribution Report</title>
+<style>
+body{font-family:Arial;padding:20px}
+h3{text-align:center;color:#123b70}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #777;padding:8px;text-align:center}
+</style>
+</head>
+<body>
+<h2>CT SCHOOL MANAGEMENT</h2>
+<h3>BOOK DISTRIBUTION REPORT</h3>
+${content}
+</body>
+</html>
+`);
+
+win.document.close();
+win.print();
 }
 
 function showAll(){
@@ -763,6 +824,7 @@ showTeacherHoldings();
 showHistories();
 showBorrowings();
 showDashboard();
+showReport();
 showTeacherStock();
 showStudentStock();
 }
