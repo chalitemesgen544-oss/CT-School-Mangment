@@ -597,7 +597,7 @@ function saveItem(){
  let description=document.getElementById("itemDescription").value.trim();
 
  if(!code||!name||!category){
- alert("Please enter item code, name and category.");
+ alert("Maaloo koodii, maqaa fi gosa meeshaa guuti.");
  return;
  }
 
@@ -606,7 +606,7 @@ function saveItem(){
  );
 
  if(duplicate){
- alert("This item code already exists.");
+ alert("Koodiin meeshaa kun duraan galmaa'eera.");
  return;
  }
 
@@ -633,7 +633,7 @@ function saveItem(){
  clearItemForm();
  refreshAll();
 
- alert("Item saved successfully.");
+alert("Meeshaan milkaa'inaan galmaa'eera."); 
 }
 
 
