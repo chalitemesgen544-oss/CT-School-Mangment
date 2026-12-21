@@ -1299,7 +1299,7 @@ function showDashboard(){
  function loadItemSelects(){
 
  let options='<option value="">Select Item</option>';
-
+alert("Meeshaalee kuufaman: "+storeData.items.map(x=>x.name).join(", "));
  storeData.items.forEach(x=>{
  options+=`<option value="${safe(x.id)}">${safe(x.code)} - ${safe(x.name)}</option>`;
  });
