@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="om">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Director Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033}
+header{background:#12345a;color:white;padding:22px 16px}
+header h1{margin:0 0 7px;font-size:23px}
+header p{margin:0;color:#d9e8f7;font-size:14px}
+nav{display:flex;gap:9px;flex-wrap:wrap;padding:13px;background:white;box-shadow:0 2px 7px #00000012}
+nav a,button{border:0;border-radius:7px;padding:10px 13px;background:#e8eef7;color:#17395f;text-decoration:none;font-weight:bold;font-size:13px;cursor:pointer}
+nav a:hover,button:hover{background:#d4e2f5}
+main{max-width:1150px;margin:auto;padding:18px}
+.section-title{margin:22px 0 12px;font-size:18px;color:#17395f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.card{background:white;padding:17px;border-radius:12px;box-shadow:0 3px 12px #0000000b;border:1px solid #e8edf4}
+.card h3{margin:0 0 12px;font-size:14px;color:#58677c}
+.number{font-size:29px;font-weight:bold;color:#12345a}
+.small{font-size:12px;color:#778397;margin-top:7px}
+.panel{background:white;border-radius:12px;padding:17px;margin-top:14px;box-shadow:0 3px 12px #0000000b}
+.panel h3{margin:0 0 12px;color:#17395f;font-size:16px}
+.status-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf0f5;font-size:14px}
+.status-row:last-child{border-bottom:0}
+.status{font-weight:bold;color:#28734c}
+.warning{color:#b7791f}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+footer{text-align:center;color:#7c8798;padding:25px;font-size:12px}
+#updated{font-size:12px;color:#778397;margin-top:10px}
+@media(max-width:500px){header h1{font-size:20px}.number{font-size:25px}main{padding:12px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>CT SCHOOL MANAGEMENT SYSTEM</h1>
+<p>Director Dashboard — Hordoffii fi To'annoo Mana Barumsaa</p>
+</header>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="students.html">Students</a>
+<a href="teachers.html">Teachers</a>
+<a href="attendance.html">Attendance</a>
+<a href="finance.html">Finance</a>
+<a href="departments.html">Departments</a>
+</nav>
+
+<main>
+
+<h2 class="section-title">Waliigala Mana Barumsaa</h2>
+
+<div class="grid">
+<div class="card">
+<h3>Barattoota Waliigalaa</h3>
+<div class="number" id="studentsTotal">0</div>
+<div class="small">Galmee barattootaa</div>
+</div>
+
+<div class="card">
+<h3>Barsiisota Waliigalaa</h3>
+<div class="number" id="teachersTotal">0</div>
+<div class="small">Galmee barsiisotaa</div>
+</div>
+
+<div class="card">
+<h3>Qoodinsa Kutaa</h3>
+<div class="number" id="classesTotal">0</div>
+<div class="small">Kutaa barnootaa galmaa'an</div>
+</div>
+
+<div class="card">
+<h3>Qabeenya Mana Kitaabaa</h3>
+<div class="number" id="booksTotal">0</div>
+<div class="small">Kitaabota galmaa'an</div>
+</div>
+</div>
+
+<h2 class="section-title">Hordoffii Hojiiwwanii</h2>
+
+<div class="grid">
+<div class="card">
+<h3>Galmee Argama</h3>
+<div class="number" id="attendanceTotal">0</div>
+<div class="small">Galmee argama har'aa</div>
+</div>
+
+<div class="card">
+<h3>Meeshaalee Mana Kuusaa</h3>
+<div class="number" id="storeTotal">0</div>
+<div class="small">Meeshaalee galmaa'an</div>
+</div>
+
+<div class="card">
+<h3>Maallaqa Galii</h3>
+<div class="number" id="incomeTotal">0</div>
+<div class="small">Waliigala galii galmaa'e</div>
+</div>
+
+<div class="card">
+<h3>Baasiilee</h3>
+<div class="number" id="expenseTotal">0</div>
+<div class="small">Waliigala baasii galmaa'e</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>Haala Kutaa Hojii</h3>
+<div class="status-row">
+<span>Barattootaa</span><span class="status" id="studentStatus">Hordoffii</span>
+</div>
+<div class="status-row">
+<span>Barsiisotaa</span><span class="status" id="teacherStatus">Hordoffii</span>
+</div>
+<div class="status-row">
+<span>Argamaa</span><span class="status" id="attendanceStatus">Hordoffii</span>
+</div>
+<div class="status-row">
+<span>Mana Kitaabaa</span><span class="status" id="libraryStatus">Hordoffii</span>
+</div>
+<div class="status-row">
+<span>Mana Kuusaa</span><span class="status" id="storeStatus">Hordoffii</span>
+</div>
+<div class="status-row">
+<span>Faayinaansii</span><span class="status" id="financeStatus">Hordoffii</span>
+</div>
+<div class="status-row">
+<span>Departments</span><span class="status" id="departmentStatus">Hordoffii</span>
+</div>
+</div>
+
+<div class="panel">
+<h3>Cuunfaa Faayinaansii</h3>
+<div class="status-row">
+<span>Galii</span><strong id="incomeSummary">0</strong>
+</div>
+<div class="status-row">
+<span>Baasii</span><strong id="expenseSummary">0</strong>
+</div>
+<div class="status-row">
+<span>Haftee (Galii - Baasii)</span><strong id="balanceSummary">0</strong>
+</div>
+</div>
+
+<div class="panel">
+<h3>Bulchiinsa Director</h3>
+<p style="font-size:14px;line-height:1.7;color:#596579">
+Dashboard kun odeeffannoo waliigalaa mana barumsaa hordofuuf qophaa'e.
+Director odeeffannoo hojiiwwan adda addaa ni ilaala; galmee hojii guyyaa guyyaa hojjettootaa kallattiin hin jijjiiru.
+</p>
+<div class="actions">
+<button onclick="refreshDashboard()">Refresh Data</button>
+<button onclick="window.print()">Print / PDF</button>
+</div>
+<div id="updated">Odeeffannoon hin haaromfamne.</div>
+</div>
+
+</main>
+
+<footer>CT SCHOOL MANAGEMENT SYSTEM © 2026</footer>
+
+<script>
+function readStore(key){
+ try{
+  let value=localStorage.getItem(key);
+  return value ? JSON.parse(value) : null;
+ }catch(e){return null}
+}
+
+function getArray(data){
+ if(Array.isArray(data)) return data;
+ if(data && typeof data==="object"){
+  for(let key of ["students","teachers","books","items","incomes","expenses","records","data"]){
+   if(Array.isArray(data[key])) return data[key];
+  }
+ }
+ return [];
+}
+
+function discoverData(word){
+ for(let i=0;i<localStorage.length;i++){
+  let key=localStorage.key(i);
+  if(key && key.toLowerCase().includes(word)){
+   let data=readStore(key);
+   if(data!==null) return data;
+  }
+ }
+ return null;
+}
+
+function setText(id,value){
+ document.getElementById(id).textContent=value;
+}
+
+function money(value){
+ return Number(value||0).toLocaleString("en-US");
+}
+
+function amountOf(item){
+ return Number(item.amount ?? item.money ?? item.total ?? item.value ?? 0);
+}
+
+function refreshDashboard(){
+
+ // Barattoota
+ let students=getArray(readStore("ct_students"));
+ setText("studentsTotal",students.length);
+ setText("studentStatus",students.length ? "Galmeen jira" : "Galmeen hin jiru");
+
+ // Barsiisota
+ let teachers=getArray(readStore("ct_teachers"));
+ setText("teachersTotal",teachers.length);
+ setText("teacherStatus",teachers.length ? "Galmeen jira" : "Galmeen hin jiru");
+
+ // Kutaa adda addaa
+ let classNames=new Set();
+ students.forEach(s=>{
+  let c=s.grade || s.className || s.class || "";
+  if(c) classNames.add(c);
+ });
+ setText("classesTotal",classNames.size);
+
+ // Mana kitaabaa
+ let books=getArray(readStore("ct_library_books"));
+ let bookCount=books.reduce((sum,b)=>sum+Number(b.quantity||b.total||1),0);
+ setText("booksTotal",bookCount);
+ setText("libraryStatus",books.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
+
+ // Argama
+ let attendance=discoverData("attendance");
+ let attendanceRows=getArray(attendance);
+ let today=new Date();
+ let todayText=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+ let todayRows=attendanceRows.filter(a=>{
+  let d=String(a.date||a.attendanceDate||a.day||"").slice(0,10);
+  return d===todayText;
+ });
+ setText("attendanceTotal",todayRows.length);
+ setText("attendanceStatus",todayRows.length ? "Galmeen har'aa jira" : "Galmeen har'aa hin argamne");
+
+ // Mana kuusaa
+ let store=discoverData("store");
+ let storeItems=getArray(store);
+ setText("storeTotal",storeItems.length);
+ setText("storeStatus",storeItems.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
+
+ // Faayinaansii
+ let finance=readStore("ct_finance_data") || {};
+ let incomes=Array.isArray(finance.incomes)?finance.incomes:[];
+ let expenses=Array.isArray(finance.expenses)?finance.expenses:[];
+ let income=incomes.reduce((sum,x)=>sum+amountOf(x),0);
+ let expense=expenses.reduce((sum,x)=>sum+amountOf(x),0);
+ setText("incomeTotal",money(income));
+ setText("expenseTotal",money(expense));
+ setText("incomeSummary",money(income));
+ setText("expenseSummary",money(expense));
+ setText("balanceSummary",money(income-expense));
+ setText("financeStatus",(incomes.length||expenses.length) ? "Galmeen jira" : "Odeeffannoo hin argamne");
+
+ // Departments
+ let departments=discoverData("department");
+ let departmentRows=getArray(departments);
+ setText("departmentStatus",departmentRows.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
+
+ setText("updated","Yeroo haaromsa: "+new Date().toLocaleString());
+}
+
+refreshDashboard();
+</script>
+
+</body>
+</html>
