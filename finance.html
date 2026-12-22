@@ -1,0 +1,1193 @@
+
+<!DOCTYPE html>
+<html lang="om">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Finance Management</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#1e293b;
+}
+header{
+ background:#12345a;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+header h2{margin:0 0 8px}
+header p{margin:0}
+nav{
+ background:#fff;
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ padding:12px;
+ justify-content:center;
+ box-shadow:0 2px 5px #ccc;
+}
+nav button{
+ background:#e2e8f0;
+ color:#12345a;
+ border:0;
+ padding:11px 14px;
+ border-radius:5px;
+ cursor:pointer;
+ font-weight:bold;
+}
+nav button.active,nav button:hover{
+ background:#12345a;
+ color:white;
+}
+.container{
+ max-width:1200px;
+ margin:auto;
+ padding:16px;
+}
+.page{display:none}
+.page.active{display:block}
+h3{
+ color:#12345a;
+ border-bottom:2px solid #dbeafe;
+ padding-bottom:10px;
+}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:14px;
+ margin:15px 0;
+}
+.card{
+ background:white;
+ padding:18px;
+ border-radius:9px;
+ box-shadow:0 2px 6px #ddd;
+ border-left:5px solid #2563eb;
+}
+.card small{color:#64748b}
+.card h2{
+ margin:12px 0 0;
+ font-size:23px;
+}
+.income{border-left-color:#16a34a}
+.expense{border-left-color:#dc2626}
+.balance{border-left-color:#7c3aed}
+.panel{
+ background:white;
+ padding:18px;
+ margin:15px 0;
+ border-radius:9px;
+ box-shadow:0 2px 6px #ddd;
+}
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:13px;
+}
+label{
+ display:block;
+ font-weight:bold;
+ margin-bottom:6px;
+}
+input,select,textarea{
+ width:100%;
+ padding:11px;
+ border:1px solid #cbd5e1;
+ border-radius:5px;
+ font-size:15px;
+}
+textarea{min-height:75px}
+.btn{
+ border:0;
+ padding:11px 16px;
+ border-radius:5px;
+ cursor:pointer;
+ font-weight:bold;
+ margin:4px;
+}
+.primary{background:#12345a;color:white}
+.green{background:#15803d;color:white}
+.red{background:#dc2626;color:white}
+.gray{background:#64748b;color:white}
+.orange{background:#ea580c;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{margin-top:15px}
+.table-wrap{overflow-x:auto}
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:700px;
+ margin-top:12px;
+}
+th,td{
+ border:1px solid #e2e8f0;
+ padding:10px;
+ text-align:left;
+ font-size:14px;
+}
+th{background:#eaf1f8;color:#12345a}
+tr:nth-child(even){background:#f8fafc}
+.search{
+ max-width:350px;
+ margin:10px 0;
+}
+.status{
+ padding:5px 9px;
+ border-radius:12px;
+ font-size:12px;
+ font-weight:bold;
+}
+.paid{background:#dcfce7;color:#166534}
+.pending{background:#fef3c7;color:#92400e}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#64748b;
+}
+@media(max-width:600px){
+ header h2{font-size:20px}
+ nav button{font-size:12px;padding:9px}
+ .container{padding:9px}
+ .panel{padding:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>CT FINANCE MANAGEMENT SYSTEM</h2>
+<p>School Finance and Accounting Management</p>
+<p>Sirna Bulchiinsa Galii fi Baasii Mana Barumsaa</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('dashboardPage',this)">Daashboordii</button>
+<button onclick="showPage('incomePage',this)">Galii</button>
+<button onclick="showPage('expensePage',this)">Baasii</button>
+<button onclick="showPage('budgetPage',this)">Baajata</button>
+<button onclick="showPage('paymentPage',this)">Kaffaltii</button>
+<button onclick="showPage('recordsPage',this)">Galmee</button>
+<button onclick="showPage('reportPage',this)">Gabaasa</button>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="page active">
+
+<h3>Daashboordii Maallaqaa</h3>
+
+<div class="cards">
+
+<div class="card income">
+<small>Waliigala Galii</small>
+<h2 id="totalIncome">0</h2>
+</div>
+
+<div class="card expense">
+<small>Waliigala Baasii</small>
+<h2 id="totalExpense">0</h2>
+</div>
+
+<div class="card balance">
+<small>Haftee Maallaqaa</small>
+<h2 id="balance">0</h2>
+</div>
+
+<div class="card">
+<small>Baajata Waliigalaa</small>
+<h2 id="totalBudget">0</h2>
+</div>
+
+<div class="card">
+<small>Galmee Galii</small>
+<h2 id="incomeCount">0</h2>
+</div>
+
+<div class="card">
+<small>Galmee Baasii</small>
+<h2 id="expenseCount">0</h2>
+</div>
+
+</div>
+
+<div class="panel">
+<h3>Sochii Maallaqaa Dhiheenyaa</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Guyyaa</th>
+<th>Gosa</th>
+<th>Ibsa</th>
+<th>Maallaqa</th>
+</tr>
+</thead>
+<tbody id="recentTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- INCOME -->
+<section id="incomePage" class="page">
+
+<h3>Galii Galmeessuu</h3>
+
+<div class="panel">
+<input type="hidden" id="incomeEditId">
+
+<div class="form-grid">
+
+<div>
+<label>Guyyaa</label>
+<input type="date" id="incomeDate">
+</div>
+
+<div>
+<label>Gosa Galii</label>
+<select id="incomeType">
+<option value="">Filadhu</option>
+<option>Kaffaltii Barattootaa</option>
+<option>Gargaarsa</option>
+<option>Deeggarsa</option>
+<option>Bu'aa Mana Barumsaa</option>
+<option>Galii Biroo</option>
+</select>
+</div>
+
+<div>
+<label>Maallaqa</label>
+<input type="number" id="incomeAmount" min="0.01" step="0.01">
+</div>
+
+<div>
+<label>Madda Galii</label>
+<input type="text" id="incomeSource">
+</div>
+
+<div>
+<label>Nama Kaffale</label>
+<input type="text" id="incomePerson">
+</div>
+
+<div>
+<label>Lakkoofsa Ragaa</label>
+<input type="text" id="incomeReference">
+</div>
+
+<div>
+<label>Mala Kaffaltii</label>
+<select id="incomeMethod">
+<option>Cash</option>
+<option>Bank</option>
+<option>Mobile Money</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>Yaada Dabalataa</label>
+<input type="text" id="incomeRemark">
+</div>
+
+</div>
+
+<div class="actions">
+<button class="btn primary" onclick="saveIncome()">Save</button>
+<button class="btn gray" onclick="clearIncome()">Formii Haquu</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>Galmee Galii</h3>
+<input class="search" id="incomeSearch"
+placeholder="Galii barbaadi..." oninput="showIncomes()">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Guyyaa</th>
+<th>Gosa</th>
+<th>Madda</th>
+<th>Nama</th>
+<th>Maallaqa</th>
+<th>Hojii</th>
+</tr>
+</thead>
+<tbody id="incomeTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- EXPENSE -->
+<section id="expensePage" class="page">
+
+<h3>Baasii Galmeessuu</h3>
+
+<div class="panel">
+<input type="hidden" id="expenseEditId">
+
+<div class="form-grid">
+
+<div>
+<label>Guyyaa</label>
+<input type="date" id="expenseDate">
+</div>
+
+<div>
+<label>Gosa Baasii</label>
+<select id="expenseType">
+<option value="">Filadhu</option>
+<option>Mindaa</option>
+<option>Meeshaalee Barnootaa</option>
+<option>Bittaa Meeshaalee</option>
+<option>Geejjiba</option>
+<option>Suphaa</option>
+<option>Bishaanii fi Elektirikii</option>
+<option>Baasii Biroo</option>
+</select>
+</div>
+
+<div>
+<label>Maallaqa</label>
+<input type="number" id="expenseAmount" min="0.01" step="0.01">
+</div>
+
+<div>
+<label>Nama Maallaqa Fudhate</label>
+<input type="text" id="expensePerson">
+</div>
+
+<div>
+<label>Lakkoofsa Ragaa</label>
+<input type="text" id="expenseReference">
+</div>
+
+<div>
+<label>Mala Kaffaltii</label>
+<select id="expenseMethod">
+<option>Cash</option>
+<option>Bank</option>
+<option>Mobile Money</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>Ibsa Baasii</label>
+<input type="text" id="expenseDescription">
+</div>
+
+<div>
+<label>Yaada Dabalataa</label>
+<input type="text" id="expenseRemark">
+</div>
+
+</div>
+
+<div class="actions">
+<button class="btn primary" onclick="saveExpense()">Save</button>
+<button class="btn gray" onclick="clearExpense()">Formii Haquu</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>Galmee Baasii</h3>
+<input class="search" id="expenseSearch"
+placeholder="Baasii barbaadi..." oninput="showExpenses()">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Guyyaa</th>
+<th>Gosa</th>
+<th>Ibsa</th>
+<th>Nama</th>
+<th>Maallaqa</th>
+<th>Hojii</th>
+</tr>
+</thead>
+<tbody id="expenseTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- BUDGET -->
+<section id="budgetPage" class="page">
+
+<h3>Baajata Bulchuu</h3>
+
+<div class="panel">
+<input type="hidden" id="budgetEditId">
+
+<div class="form-grid">
+
+<div>
+<label>Waggaa</label>
+<input type="text" id="budgetYear" value="2019 ALH (2026/2027)">
+</div>
+
+<div>
+<label>Gosa Baajataa</label>
+<input type="text" id="budgetCategory" placeholder="Fakkeenya: Barnoota">
+</div>
+
+<div>
+<label>Maallaqa Baajataa</label>
+<input type="number" id="budgetAmount" min="0.01" step="0.01">
+</div>
+
+<div>
+<label>Ibsa</label>
+<input type="text" id="budgetDescription">
+</div>
+
+</div>
+
+<div class="actions">
+<button class="btn primary" onclick="saveBudget()">Save</button>
+<button class="btn gray" onclick="clearBudget()">Formii Haquu</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>Tarree Baajataa</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Waggaa</th>
+<th>Gosa</th>
+<th>Baajata</th>
+<th>Baasii</th>
+<th>Haftee</th>
+<th>Hojii</th>
+</tr>
+</thead>
+<tbody id="budgetTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- PAYMENT -->
+<section id="paymentPage" class="page">
+
+<h3>Galmee Kaffaltii</h3>
+
+<div class="panel">
+<input type="hidden" id="paymentEditId">
+
+<div class="form-grid">
+
+<div>
+<label>Guyyaa</label>
+<input type="date" id="paymentDate">
+</div>
+
+<div>
+<label>Maqaa Nama Kaffalee</label>
+<input type="text" id="paymentPerson">
+</div>
+
+<div>
+<label>Gosa Kaffaltii</label>
+<input type="text" id="paymentType" placeholder="Fakkeenya: Kaffaltii Barnootaa">
+</div>
+
+<div>
+<label>Maallaqa</label>
+<input type="number" id="paymentAmount" min="0.01" step="0.01">
+</div>
+
+<div>
+<label>Lakkoofsa Ragaa</label>
+<input type="text" id="paymentReference">
+</div>
+
+<div>
+<label>Haala Kaffaltii</label>
+<select id="paymentStatus">
+<option value="Paid">Kaffalame</option>
+<option value="Pending">Hin Kaffalamne</option>
+</select>
+</div>
+
+<div>
+<label>Mala Kaffaltii</label>
+<select id="paymentMethod">
+<option>Cash</option>
+<option>Bank</option>
+<option>Mobile Money</option>
+<option>Other</option>
+</select>
+</div>
+
+</div>
+
+<div class="actions">
+<button class="btn primary" onclick="savePayment()">Save</button>
+<button class="btn gray" onclick="clearPayment()">Formii Haquu</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>Tarree Kaffaltii</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Guyyaa</th>
+<th>Nama</th>
+<th>Gosa</th>
+<th>Maallaqa</th>
+<th>Haala</th>
+<th>Hojii</th>
+</tr>
+</thead>
+<tbody id="paymentTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- RECORDS -->
+<section id="recordsPage" class="page">
+
+<h3>Galmee Maallaqaa Waliigalaa</h3>
+
+<div class="panel">
+<div class="form-grid">
+<div>
+<label>Gosa Galmee</label>
+<select id="recordFilter" onchange="showRecords()">
+<option value="ALL">Hundaa</option>
+<option value="IN">Galii</option>
+<option value="OUT">Baasii</option>
+</select>
+</div>
+<div>
+<label>Barbaacha</label>
+<input id="recordSearch" oninput="showRecords()"
+placeholder="Maqaa ykn ibsa barbaadi">
+</div>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Guyyaa</th>
+<th>Gosa</th>
+<th>Ibsa</th>
+<th>Nama</th>
+<th>Maallaqa</th>
+</tr>
+</thead>
+<tbody id="recordTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- REPORT -->
+<section id="reportPage" class="page">
+
+<h3>Gabaasa Maallaqaa</h3>
+
+<div class="panel">
+<div class="form-grid">
+<div>
+<label>Guyyaa Jalqabaa</label>
+<input type="date" id="reportFrom">
+</div>
+<div>
+<label>Guyyaa Xumuraa</label>
+<input type="date" id="reportTo">
+</div>
+</div>
+
+<div class="actions">
+<button class="btn primary" onclick="showReport()">Gabaasa Agarsiisi</button>
+<button class="btn green" onclick="exportExcel()">Excel Export</button>
+<button class="btn orange" onclick="window.print()">PDF / Print</button>
+</div>
+</div>
+
+<div class="cards">
+<div class="card income">
+<small>Galii Gabaasaa</small>
+<h2 id="reportIncome">0</h2>
+</div>
+<div class="card expense">
+<small>Baasii Gabaasaa</small>
+<h2 id="reportExpense">0</h2>
+</div>
+<div class="card balance">
+<small>Haftee Gabaasaa</small>
+<h2 id="reportBalance">0</h2>
+</div>
+</div>
+
+<div class="panel">
+<h3>Tarree Gabaasaa</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Guyyaa</th>
+<th>Gosa</th>
+<th>Ibsa</th>
+<th>Maallaqa</th>
+</tr>
+</thead>
+<tbody id="reportTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+</div>
+
+<footer>
+CT SCHOOL MANAGEMENT SYSTEM<br>
+Finance Management Module
+</footer>
+
+<script>
+const FINANCE_KEY = "ct_finance_data";
+
+let financeData = {
+ incomes: [],
+ expenses: [],
+ budgets: [],
+ payments: []
+};
+
+function readData(){
+ try{
+ let saved=localStorage.getItem(FINANCE_KEY);
+ if(saved){
+ let parsed=JSON.parse(saved);
+ financeData={
+ incomes:Array.isArray(parsed.incomes)?parsed.incomes:[],
+ expenses:Array.isArray(parsed.expenses)?parsed.expenses:[],
+ budgets:Array.isArray(parsed.budgets)?parsed.budgets:[],
+ payments:Array.isArray(parsed.payments)?parsed.payments:[]
+ };
+ }
+ }catch(e){
+ alert("Finance data could not be read.");
+ }
+}
+
+function saveData(){
+ localStorage.setItem(FINANCE_KEY,JSON.stringify(financeData));
+ refreshAll();
+}
+
+function uid(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
+
+function el(id){
+ return document.getElementById(id);
+}
+
+function val(id){
+ return el(id).value.trim();
+}
+
+function amount(id){
+ return Number(val(id));
+}
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+
+function money(n){
+ return Number(n||0).toLocaleString("en-US",{
+ minimumFractionDigits:2,
+ maximumFractionDigits:2
+ });
+}
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,function(c){
+ return {
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c];
+ });
+}
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>{
+ p.classList.remove("active");
+ });
+ el(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+ b.classList.remove("active");
+ });
+ if(btn)btn.classList.add("active");
+
+ refreshAll();
+}
+
+function actionButtons(type,id){
+ return `
+ <button class="btn orange" onclick="editRecord('${type}','${id}')">Edit</button>
+ <button class="btn red" onclick="deleteRecord('${type}','${id}')">Delete</button>
+ `;
+}
+
+// INCOME
+
+function saveIncome(){
+ let id=val("incomeEditId");
+ let data={
+ id:id||uid(),
+ date:val("incomeDate"),
+ type:val("incomeType"),
+ amount:amount("incomeAmount"),
+ source:val("incomeSource"),
+ person:val("incomePerson"),
+ reference:val("incomeReference"),
+ method:val("incomeMethod"),
+ remark:val("incomeRemark")
+ };
+
+ if(!data.date||!data.type||data.amount<=0){
+ alert("Guyyaa, gosa galii fi maallaqa sirriitti guuti.");
+ return;
+ }
+
+ if(id){
+ let i=financeData.incomes.findIndex(x=>x.id===id);
+ if(i>=0)financeData.incomes[i]=data;
+ }else{
+ financeData.incomes.push(data);
+ }
+
+ clearIncome();
+ saveData();
+ alert("Galmeen galii milkaa'inaan kuufame.");
+}
+
+function clearIncome(){
+ el("incomeEditId").value="";
+ el("incomeDate").value=today();
+ ["incomeType","incomeAmount","incomeSource",
+ "incomePerson","incomeReference","incomeRemark"].forEach(id=>{
+ el(id).value="";
+ });
+ el("incomeMethod").value="Cash";
+}
+
+function showIncomes(){
+ let q=val("incomeSearch").toLowerCase();
+ let rows=financeData.incomes.filter(x=>
+ [x.type,x.source,x.person,x.reference]
+ .join(" ").toLowerCase().includes(q)
+ );
+
+ el("incomeTable").innerHTML=rows.map(x=>`
+ <tr>
+ <td>${safe(x.date)}</td>
+ <td>${safe(x.type)}</td>
+ <td>${safe(x.source)}</td>
+ <td>${safe(x.person)}</td>
+ <td>${money(x.amount)}</td>
+ <td>${actionButtons("incomes",x.id)}</td>
+ </tr>
+ `).join("")||'<tr><td colspan="6">Galmeen hin jiru.</td></tr>';
+}
+
+// EXPENSE
+
+function saveExpense(){
+ let id=val("expenseEditId");
+ let data={
+ id:id||uid(),
+ date:val("expenseDate"),
+ type:val("expenseType"),
+ amount:amount("expenseAmount"),
+ person:val("expensePerson"),
+ reference:val("expenseReference"),
+ method:val("expenseMethod"),
+ description:val("expenseDescription"),
+ remark:val("expenseRemark")
+ };
+
+ if(!data.date||!data.type||data.amount<=0){
+ alert("Guyyaa, gosa baasii fi maallaqa sirriitti guuti.");
+ return;
+ }
+
+ if(id){
+ let i=financeData.expenses.findIndex(x=>x.id===id);
+ if(i>=0)financeData.expenses[i]=data;
+ }else{
+ financeData.expenses.push(data);
+ }
+
+ clearExpense();
+ saveData();
+ alert("Galmeen baasii milkaa'inaan kuufame.");
+}
+
+function clearExpense(){
+ el("expenseEditId").value="";
+ el("expenseDate").value=today();
+ ["expenseType","expenseAmount","expensePerson",
+ "expenseReference","expenseDescription","expenseRemark"]
+ .forEach(id=>el(id).value="");
+ el("expenseMethod").value="Cash";
+}
+
+function showExpenses(){
+ let q=val("expenseSearch").toLowerCase();
+ let rows=financeData.expenses.filter(x=>
+ [x.type,x.person,x.reference,x.description]
+ .join(" ").toLowerCase().includes(q)
+ );
+
+ el("expenseTable").innerHTML=rows.map(x=>`
+ <tr>
+ <td>${safe(x.date)}</td>
+ <td>${safe(x.type)}</td>
+ <td>${safe(x.description)}</td>
+ <td>${safe(x.person)}</td>
+ <td>${money(x.amount)}</td>
+ <td>${actionButtons("expenses",x.id)}</td>
+ </tr>
+ `).join("")||'<tr><td colspan="6">Galmeen hin jiru.</td></tr>';
+}
+
+// BUDGET
+
+function saveBudget(){
+ let id=val("budgetEditId");
+ let data={
+ id:id||uid(),
+ year:val("budgetYear"),
+ category:val("budgetCategory"),
+ amount:amount("budgetAmount"),
+ description:val("budgetDescription")
+ };
+
+ if(!data.year||!data.category||data.amount<=0){
+ alert("Waggaa, gosa baajataa fi maallaqa guuti.");
+ return;
+ }
+
+ if(id){
+ let i=financeData.budgets.findIndex(x=>x.id===id);
+ if(i>=0)financeData.budgets[i]=data;
+ }else{
+ financeData.budgets.push(data);
+ }
+
+ clearBudget();
+ saveData();
+ alert("Baajanni milkaa'inaan kuufame.");
+}
+
+function clearBudget(){
+ el("budgetEditId").value="";
+ el("budgetYear").value="2019 ALH (2026/2027)";
+ ["budgetCategory","budgetAmount","budgetDescription"]
+ .forEach(id=>el(id).value="");
+}
+
+function showBudgets(){
+ el("budgetTable").innerHTML=financeData.budgets.map(x=>{
+ let spent=financeData.expenses
+ .filter(e=>e.type===x.category)
+ .reduce((s,e)=>s+Number(e.amount),0);
+ return `
+ <tr>
+ <td>${safe(x.year)}</td>
+ <td>${safe(x.category)}</td>
+ <td>${money(x.amount)}</td>
+ <td>${money(spent)}</td>
+ <td>${money(x.amount-spent)}</td>
+ <td>${actionButtons("budgets",x.id)}</td>
+ </tr>
+ `;
+ }).join("")||'<tr><td colspan="6">Baajanni hin jiru.</td></tr>';
+}
+
+// PAYMENTS
+
+function savePayment(){
+ let id=val("paymentEditId");
+ let data={
+ id:id||uid(),
+ date:val("paymentDate"),
+ person:val("paymentPerson"),
+ type:val("paymentType"),
+ amount:amount("paymentAmount"),
+ reference:val("paymentReference"),
+ status:val("paymentStatus"),
+ method:val("paymentMethod")
+ };
+
+ if(!data.date||!data.person||!data.type||data.amount<=0){
+ alert("Odeeffannoo kaffaltii guutuu guuti.");
+ return;
+ }
+
+ if(id){
+ let i=financeData.payments.findIndex(x=>x.id===id);
+ if(i>=0)financeData.payments[i]=data;
+ }else{
+ financeData.payments.push(data);
+ }
+
+ clearPayment();
+ saveData();
+ alert("Galmeen kaffaltii kuufame.");
+}
+
+function clearPayment(){
+ el("paymentEditId").value="";
+ el("paymentDate").value=today();
+ ["paymentPerson","paymentType","paymentAmount","paymentReference"]
+ .forEach(id=>el(id).value="");
+ el("paymentStatus").value="Paid";
+ el("paymentMethod").value="Cash";
+}
+
+function showPayments(){
+ el("paymentTable").innerHTML=financeData.payments.map(x=>`
+ <tr>
+ <td>${safe(x.date)}</td>
+ <td>${safe(x.person)}</td>
+ <td>${safe(x.type)}</td>
+ <td>${money(x.amount)}</td>
+ <td><span class="status ${x.status==="Paid"?"paid":"pending"}">
+ ${x.status==="Paid"?"Kaffalame":"Hin Kaffalamne"}
+ </span></td>
+ <td>${actionButtons("payments",x.id)}</td>
+ </tr>
+ `).join("")||'<tr><td colspan="6">Galmeen hin jiru.</td></tr>';
+}
+
+// EDIT AND DELETE
+
+function editRecord(type,id){
+ let x=financeData[type].find(r=>r.id===id);
+ if(!x)return;
+
+ let page={
+ incomes:"incomePage",
+ expenses:"expensePage",
+ budgets:"budgetPage",
+ payments:"paymentPage"
+ }[type];
+
+ let buttons=document.querySelectorAll("nav button");
+ let index={
+ incomes:1,
+ expenses:2,
+ budgets:3,
+ payments:4
+ }[type];
+
+ showPage(page,buttons[index]);
+
+ let fields={
+ incomes:{
+ incomeEditId:"id",incomeDate:"date",incomeType:"type",
+ incomeAmount:"amount",incomeSource:"source",
+ incomePerson:"person",incomeReference:"reference",
+ incomeMethod:"method",incomeRemark:"remark"
+ },
+ expenses:{
+ expenseEditId:"id",expenseDate:"date",expenseType:"type",
+ expenseAmount:"amount",expensePerson:"person",
+ expenseReference:"reference",expenseMethod:"method",
+ expenseDescription:"description",expenseRemark:"remark"
+ },
+ budgets:{
+ budgetEditId:"id",budgetYear:"year",
+ budgetCategory:"category",budgetAmount:"amount",
+ budgetDescription:"description"
+ },
+ payments:{
+ paymentEditId:"id",paymentDate:"date",
+ paymentPerson:"person",paymentType:"type",
+ paymentAmount:"amount",paymentReference:"reference",
+ paymentStatus:"status",paymentMethod:"method"
+ }
+ };
+
+ Object.entries(fields[type]).forEach(([field,key])=>{
+ el(field).value=x[key]??"";
+ });
+
+ window.scrollTo(0,0);
+}
+
+function deleteRecord(type,id){
+ if(!confirm("Galmee kana Delete gochuu barbaaddaa?"))return;
+ financeData[type]=financeData[type].filter(x=>x.id!==id);
+ saveData();
+}
+
+// RECORDS
+
+function allTransactions(){
+ let a=financeData.incomes.map(x=>({
+ date:x.date,type:"Galii",description:x.type,
+ person:x.person,amount:Number(x.amount),kind:"IN"
+ }));
+ let b=financeData.expenses.map(x=>({
+ date:x.date,type:"Baasii",description:x.type,
+ person:x.person,amount:Number(x.amount),kind:"OUT"
+ }));
+ return [...a,...b].sort((x,y)=>y.date.localeCompare(x.date));
+}
+
+function showRecords(){
+ let filter=val("recordFilter");
+ let q=val("recordSearch").toLowerCase();
+
+ let rows=allTransactions().filter(x=>
+ (filter==="ALL"||x.kind===filter)&&
+ [x.type,x.description,x.person,x.date]
+ .join(" ").toLowerCase().includes(q)
+ );
+
+ el("recordTable").innerHTML=rows.map(x=>`
+ <tr>
+ <td>${safe(x.date)}</td>
+ <td>${x.type}</td>
+ <td>${safe(x.description)}</td>
+ <td>${safe(x.person)}</td>
+ <td>${money(x.amount)}</td>
+ </tr>
+ `).join("")||'<tr><td colspan="5">Galmeen hin jiru.</td></tr>';
+}
+
+// REPORT
+
+function getReportData(){
+ let from=val("reportFrom");
+ let to=val("reportTo");
+
+ return allTransactions().filter(x=>
+ (!from||x.date>=from)&&(!to||x.date<=to)
+ );
+}
+
+function showReport(){
+ let rows=getReportData();
+ let inc=rows.filter(x=>x.kind==="IN")
+ .reduce((s,x)=>s+x.amount,0);
+ let exp=rows.filter(x=>x.kind==="OUT")
+ .reduce((s,x)=>s+x.amount,0);
+
+ el("reportIncome").textContent=money(inc);
+ el("reportExpense").textContent=money(exp);
+ el("reportBalance").textContent=money(inc-exp);
+
+ el("reportTable").innerHTML=rows.map(x=>`
+ <tr>
+ <td>${safe(x.date)}</td>
+ <td>${x.type}</td>
+ <td>${safe(x.description)}</td>
+ <td>${money(x.amount)}</td>
+ </tr>
+ `).join("")||'<tr><td colspan="4">Galmeen hin jiru.</td></tr>';
+}
+
+function exportExcel(){
+ let rows=getReportData();
+
+ let data=[
+ ["Guyyaa","Gosa","Ibsa","Nama","Maallaqa"],
+ ...rows.map(x=>[
+ x.date,x.type,x.description,x.person,x.amount
+ ])
+ ];
+
+ let csv="\uFEFF"+data.map(r=>
+ r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")
+ ).join("\r\n");
+
+ let blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");
+ a.href=url;
+ a.download="CT_Finance_Report.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+// DASHBOARD
+
+function showDashboard(){
+ let inc=financeData.incomes.reduce((s,x)=>s+Number(x.amount),0);
+ let exp=financeData.expenses.reduce((s,x)=>s+Number(x.amount),0);
+ let bud=financeData.budgets.reduce((s,x)=>s+Number(x.amount),0);
+
+ el("totalIncome").textContent=money(inc);
+ el("totalExpense").textContent=money(exp);
+ el("balance").textContent=money(inc-exp);
+ el("totalBudget").textContent=money(bud);
+ el("incomeCount").textContent=financeData.incomes.length;
+ el("expenseCount").textContent=financeData.expenses.length;
+
+ el("recentTable").innerHTML=allTransactions().slice(0,10).map(x=>`
+ <tr>
+ <td>${safe(x.date)}</td>
+ <td>${x.type}</td>
+ <td>${safe(x.description)}</td>
+ <td>${money(x.amount)}</td>
+ </tr>
+ `).join("")||'<tr><td colspan="4">Sochiin maallaqaa hin jiru.</td></tr>';
+}
+
+function refreshAll(){
+ showDashboard();
+ showIncomes();
+ showExpenses();
+ showBudgets();
+ showPayments();
+ showRecords();
+ showReport();
+}
+
+function init(){
+ readData();
+
+ el("incomeDate").value=today();
+ el("expenseDate").value=today();
+ el("paymentDate").value=today();
+
+ refreshAll();
+}
+
+init();
+</script>
+
+</body>
+</html>
