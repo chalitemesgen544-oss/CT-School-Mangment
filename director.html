@@ -318,14 +318,8 @@ setText("libraryGradeC",gradeC);
 
 setText("libraryStatus",
 books.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
+
  
-
- // Mana kitaabaa
- let books=getArray(readStore("ct_library_books"));
- let bookCount=books.reduce((sum,b)=>sum+Number(b.quantity||b.total||1),0);
- setText("booksTotal",bookCount);
- setText("libraryStatus",books.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
-
  // Argama
  let attendance=discoverData("attendance");
  let attendanceRows=getArray(attendance);
