@@ -88,7 +88,59 @@ footer{text-align:center;color:#7c8798;padding:25px;font-size:12px}
 </div>
 </div>
 
-<h2 class="section-title">Hordoffii Hojiiwwanii</h2>
+<h2 class="section-title">Hordoffii Mana Kitaabaa</h2>
+
+<div class="grid">
+<div class="card">
+<h3>Kitaabota Waliigalaa</h3>
+<div class="number" id="libraryTitles">0</div>
+<div class="small">Book Titles</div>
+</div>
+
+<div class="card">
+<h3>Kitaabota Kuusaa Keessa</h3>
+<div class="number" id="libraryWarehouse">0</div>
+<div class="small">Warehouse Copies</div>
+</div>
+
+<div class="card">
+<h3>Kitaabota Barsiisota Waliin</h3>
+<div class="number" id="libraryTeachers">0</div>
+<div class="small">With Teachers</div>
+</div>
+
+<div class="card">
+<h3>Kitaabota Barattootaaf Kennaman</h3>
+<div class="number" id="libraryStudents">0</div>
+<div class="small">Given to Students</div>
+</div>
+
+<div class="card">
+<h3>Kitaabota Liqeeffataman</h3>
+<div class="number" id="libraryBorrowed">0</div>
+<div class="small">Borrowed Copies</div>
+</div>
+
+<div class="card">
+<h3>Grade A - Haaraa</h3>
+<div class="number" id="libraryGradeA">0</div>
+<div class="small">New Books</div>
+</div>
+
+<div class="card">
+<h3>Grade B - Giddugaleessa</h3>
+<div class="number" id="libraryGradeB">0</div>
+<div class="small">Medium Books</div>
+</div>
+
+<div class="card">
+<h3>Grade C - Moofaa</h3>
+<div class="number" id="libraryGradeC">0</div>
+<div class="small">Old Books</div>
+</div>
+</div>
+
+ <h2 class="section-title">Hordoffii Hojiiwwanii</h2>
 
 <div class="grid">
 <div class="card">
@@ -224,13 +276,49 @@ function refreshDashboard(){
  setText("teachersTotal",teachers.length);
  setText("teacherStatus",teachers.length ? "Galmeen jira" : "Galmeen hin jiru");
 
- // Kutaa adda addaa
- let classNames=new Set();
- students.forEach(s=>{
-  let c=s.grade || s.className || s.class || "";
-  if(c) classNames.add(c);
- });
- setText("classesTotal",classNames.size);
+ 
+// Mana kitaabaa - Library Monitoring
+let books=getArray(readStore("ct_library_books"));
+
+let teacherStock=getArray(readStore("ct_library_teacher_stock"));
+let studentHistory=getArray(readStore("ct_library_student_distributions"));
+let borrowings=getArray(readStore("ct_library_borrowings"));
+
+let warehouse=books.reduce((sum,b)=>
+sum+Number(b.available||0),0);
+
+let withTeachers=teacherStock.reduce((sum,x)=>
+sum+Number(x.quantity||0),0);
+
+let givenStudents=studentHistory.reduce((sum,x)=>
+sum+Number(x.quantity||0),0);
+
+let borrowed=borrowings
+.filter(x=>x.status==="Borrowed")
+.reduce((sum,x)=>sum+Number(x.quantity||1),0);
+
+let gradeA=books.reduce((sum,b)=>
+sum+Number(b.stock?.A||0),0);
+
+let gradeB=books.reduce((sum,b)=>
+sum+Number(b.stock?.B||0),0);
+
+let gradeC=books.reduce((sum,b)=>
+sum+Number(b.stock?.C||0),0);
+
+setText("booksTotal",books.length);
+setText("libraryTitles",books.length);
+setText("libraryWarehouse",warehouse);
+setText("libraryTeachers",withTeachers);
+setText("libraryStudents",givenStudents);
+setText("libraryBorrowed",borrowed);
+setText("libraryGradeA",gradeA);
+setText("libraryGradeB",gradeB);
+setText("libraryGradeC",gradeC);
+
+setText("libraryStatus",
+books.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
+ 
 
  // Mana kitaabaa
  let books=getArray(readStore("ct_library_books"));
