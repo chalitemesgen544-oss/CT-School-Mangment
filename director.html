@@ -353,17 +353,30 @@ setText("libraryStatus",
 books.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
 
  
- // Argama
- let attendance=discoverData("attendance");
- let attendanceRows=getArray(attendance);
+   // Argama - Attendance Monitoring
+ let attendanceRows=getArray(readStore("ct_attendance"));
+
  let today=new Date();
  let todayText=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
- let todayRows=attendanceRows.filter(a=>{
-  let d=String(a.date||a.attendanceDate||a.day||"").slice(0,10);
-  return d===todayText;
- });
+
+ let todayRows=attendanceRows.filter(a=>a.date===todayText);
+
+ let studentPresent=todayRows.filter(a=>a.person==="Student" && a.status==="P").length;
+ let studentAbsent=todayRows.filter(a=>a.person==="Student" && a.status==="A").length;
+
+ let teacherPresent=todayRows.filter(a=>a.person==="Teacher" && a.status==="P").length;
+ let teacherAbsent=todayRows.filter(a=>a.person==="Teacher" && a.status==="A").length;
+
+ setText("studentPresent",studentPresent);
+ setText("studentAbsent",studentAbsent);
+ setText("teacherPresent",teacherPresent);
+ setText("teacherAbsent",teacherAbsent);
+ setText("attendanceToday",todayRows.length);
+
  setText("attendanceTotal",todayRows.length);
- setText("attendanceStatus",todayRows.length ? "Galmeen har'aa jira" : "Galmeen har'aa hin argamne");
+
+ setText("attendanceStatus",
+ todayRows.length ? "Galmeen har'aa jira" : "Galmeen har'aa hin argamne");
 
  // Mana kuusaa
  let store=discoverData("store");
