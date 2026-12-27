@@ -233,7 +233,23 @@ footer{text-align:center;color:#7c8798;padding:25px;font-size:12px}
 <div class="number" id="storePendingTotal">0</div>
 <div class="small">Pending Approvals</div>
 </div>
+<h2 class="section-title">Hordoffii Departments</h2>
 
+<div class="grid">
+
+<div class="card">
+<h3>Total Departments</h3>
+<div class="number" id="departmentTotal">0</div>
+<div class="small">Kutaa hojii waliigalaa</div>
+</div>
+
+<div class="card">
+<h3>Assigned Department Heads</h3>
+<div class="number" id="departmentHeadsTotal">0</div>
+<div class="small">Hoggantoota ramadaman</div>
+</div>
+
+</div>
 </div>
 <div class="panel">
 <h3>Haala Kutaa Hojii</h3>
@@ -456,10 +472,17 @@ storeItems.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
  setText("balanceSummary",money(income-expense));
  setText("financeStatus",(incomes.length||expenses.length) ? "Galmeen jira" : "Odeeffannoo hin argamne");
 
- // Departments
- let departments=discoverData("department");
- let departmentRows=getArray(departments);
- setText("departmentStatus",departmentRows.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
+  // DEPARTMENT MONITORING
+
+let departmentRows=getArray(readStore("ct_departments"));
+
+let assignedHeads=departmentRows.filter(d=>d.headId).length;
+
+setText("departmentTotal",departmentRows.length);
+setText("departmentHeadsTotal",assignedHeads);
+
+setText("departmentStatus",
+departmentRows.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
 
  setText("updated","Yeroo haaromsa: "+new Date().toLocaleString());
 }
