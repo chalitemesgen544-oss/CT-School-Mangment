@@ -173,18 +173,27 @@ localStorage.getItem("ct_subjects")||"[]"
 );
 
  
+ 
 function loadClasses(){
 
 let select=document.getElementById("grade");
+let previous=select.value;
 
 select.innerHTML='<option value="">Select Class</option>';
 
-for(let i=1;i<=12;i++){
+let students=JSON.parse(
+localStorage.getItem("ct_students")||"[]"
+);
 
-for(let code=65;code<=90;code++){
+let classes=[...new Set(
+students
+.map(s=>String(s.grade||s.className||"").trim())
+.filter(Boolean)
+)].sort((a,b)=>
+a.localeCompare(b,undefined,{numeric:true})
+);
 
-let letter=String.fromCharCode(code);
-let cls=i+letter;
+classes.forEach(cls=>{
 
 let option=document.createElement("option");
 option.value=cls;
@@ -192,6 +201,10 @@ option.textContent=cls;
 
 select.appendChild(option);
 
+});
+
+if(classes.includes(previous)){
+select.value=previous;
 }
 
 }
