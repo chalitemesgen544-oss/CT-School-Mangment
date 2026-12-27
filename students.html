@@ -1,4 +1,4 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,73 +19,96 @@ th,td{padding:10px;border:1px solid #ddd;text-align:left}
 th{background:#0755a5;color:white}
 .table-wrap{overflow-x:auto}
 .delete{background:#c62828}
+.class-fields{display:flex;flex-wrap:wrap;align-items:center}
+.class-fields select,.class-fields input{min-width:130px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>CT SCHOOL MANAGEMENT SYSTEM</h1>
 <h2>Student Management</h2>
 </header>
+
 <main>
+
 <div class="card">
 <h3>Register New Student</h3>
+
 <form id="studentForm">
+
 <input id="sid" placeholder="Student ID" required>
 <input id="name" placeholder="Full Name" required>
 <input id="father" placeholder="Father's Name">
 <input id="mother" placeholder="Mother's Name">
-<input id="dob" type="date" placeholder="Date of Birth">
+<input id="dob" type="date">
 <input id="address" placeholder="Home Address">
 <input id="familyPhone" placeholder="Family Phone Number">
 <input id="previousSchool" placeholder="Previous School">
-  <select id="gender" required>
+
+<select id="gender" required>
 <option value="">Gender</option>
-<option>Male</option><option>Female</option>
+<option>Male</option>
+<option>Female</option>
 </select>
- 
+
+<div class="class-fields">
 <select id="grade" required>
-<option value="">Select Class</option>
-
-<option>1A</option><option>1B</option><option>1C</option>
-<option>1D</option><option>1E</option><option>1F</option>
-
-<option>2A</option><option>2B</option><option>2C</option>
-<option>2D</option><option>2E</option><option>2F</option>
-
-<option>3A</option><option>3B</option><option>3C</option>
-<option>3D</option><option>3E</option><option>3F</option>
-
-<option>4A</option><option>4B</option><option>4C</option>
-<option>4D</option><option>4E</option><option>4F</option>
-
-<option>5A</option><option>5B</option><option>5C</option><option>5D</option>
-<option>6A</option><option>6B</option><option>6C</option><option>6D</option>
-<option>7A</option><option>7B</option><option>7C</option><option>7D</option>
-<option>8A</option><option>8B</option><option>8C</option><option>8D</option>
-<option>9A</option><option>9B</option><option>9C</option><option>9D</option>
-<option>10A</option><option>10B</option><option>10C</option><option>10D</option>
-<option>11A</option><option>11B</option><option>11C</option><option>11D</option>
-<option>12A</option><option>12B</option><option>12C</option><option>12D</option>
+<option value="">Select Grade</option>
+<option value="1">Grade 1</option>
+<option value="2">Grade 2</option>
+<option value="3">Grade 3</option>
+<option value="4">Grade 4</option>
+<option value="5">Grade 5</option>
+<option value="6">Grade 6</option>
+<option value="7">Grade 7</option>
+<option value="8">Grade 8</option>
+<option value="9">Grade 9</option>
+<option value="10">Grade 10</option>
+<option value="11">Grade 11</option>
+<option value="12">Grade 12</option>
 </select>
+
+<input id="section" placeholder="Section (A, B, C...)" list="sectionList">
+<datalist id="sectionList">
+<option value="A">
+<option value="B">
+<option value="C">
+<option value="D">
+<option value="E">
+<option value="F">
+</datalist>
+</div>
+
+<p style="font-size:13px;color:#58677c">
+Section is optional. Leave it empty if the grade has no section.
+</p>
 
 <label>Student Photo</label>
- <label>Take Photo (Camera)</label>
+<br>
+<label>Take Photo (Camera)</label>
 <input type="file" id="photoCamera" accept="image/*" capture="environment">
 
 <label>Choose Photo (Gallery)</label>
 <input type="file" id="photo" accept="image/*">
-<input type="file" id="photo" accept="image/*">
-  <input id="phone" placeholder="Phone Number">
+
+<input id="phone" placeholder="Phone Number">
+
 <button type="submit">Save Student</button>
+
 </form>
 </div>
+
 <div class="card">
 <h3>Student Records</h3>
+
 <input id="search" placeholder="Search student..." oninput="showStudents()">
+
 <p id="count">Total Students: 0</p>
+
 <div class="table-wrap">
 <table>
- <thead>
+<thead>
 <tr>
 <th>Photo</th>
 <th>ID</th>
@@ -106,20 +129,33 @@ th{background:#0755a5;color:white}
 </table>
 </div>
 </div>
+
 <a href="index.html">Back to Home</a>
+
 </main>
- <script>
+
+<script>
+
 let students=JSON.parse(localStorage.getItem("ct_students")||"[]");
 
-function showStudents(){
-let q=document.getElementById("search").value.toLowerCase();
-let list=students.filter(s=>(s.name+" "+s.id+" "+s.grade).toLowerCase().includes(q));
+function saveData(){
+localStorage.setItem("ct_students",JSON.stringify(students));
+}
 
-document.getElementById("count").textContent="Total Students: "+students.length;
+function showStudents(){
+
+let q=document.getElementById("search").value.toLowerCase();
+
+let list=students.filter(s=>
+(s.name+" "+s.id+" "+s.grade).toLowerCase().includes(q)
+);
+
+document.getElementById("count").textContent=
+"Total Students: "+students.length;
 
 document.getElementById("records").innerHTML=list.map(s=>
 `<tr>
- <td>
+<td>
 ${s.photo ? `<img src="${s.photo}" width="50" height="50" style="border-radius:50%;object-fit:cover;">` : "No Photo"}
 </td>
 <td>${s.id}</td>
@@ -139,105 +175,177 @@ ${s.photo ? `<img src="${s.photo}" width="50" height="50" style="border-radius:5
 </td>
 </tr>`
 ).join("");
+
 }
 
-document.getElementById("studentForm").addEventListener("submit", async function(e){
+function readPhoto(file){
+return new Promise(resolve=>{
+if(!file){
+resolve(null);
+return;
+}
+let reader=new FileReader();
+reader.onload=()=>resolve(reader.result);
+reader.readAsDataURL(file);
+});
+}
+
+document.getElementById("studentForm").addEventListener("submit",async function(e){
+
 e.preventDefault();
 
 let id=document.getElementById("sid").value.trim();
- let photoFile = document.getElementById("photoCamera").files[0] || document.getElementById("photo").files[0]; 
-let photoData = "";
 
-if(photoFile){
-    photoData = await new Promise(resolve => {
-        let reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(photoFile);
-    });
-}
 if(students.some(s=>s.id===id)){
 alert("Student ID already exists");
 return;
 }
 
+let photoFile=
+document.getElementById("photoCamera").files[0] ||
+document.getElementById("photo").files[0];
+
+let photoData=await readPhoto(photoFile);
+
+let grade=document.getElementById("grade").value;
+let section=document.getElementById("section").value.trim();
+
+let className=grade+section;
+
 students.push({
-photo: photoData,   
+
+photo:photoData||"",
 id:id,
+
 name:document.getElementById("name").value.trim(),
+
 gender:document.getElementById("gender").value,
+
 father:document.getElementById("father").value.trim(),
+
 mother:document.getElementById("mother").value.trim(),
+
 dob:document.getElementById("dob").value,
+
 address:document.getElementById("address").value.trim(),
+
 familyPhone:document.getElementById("familyPhone").value.trim(),
+
 previousSchool:document.getElementById("previousSchool").value.trim(),
-grade:document.getElementById("grade").value.trim(),
+
+grade:className,
+
 phone:document.getElementById("phone").value.trim()
+
 });
 
-localStorage.setItem("ct_students",JSON.stringify(students));
+saveData();
+
 this.reset();
+
 showStudents();
+
 alert("Student saved successfully!");
+
 });
 
 function removeStudent(id){
+
 if(confirm("Delete this student?")){
+
 students=students.filter(s=>s.id!==id);
-localStorage.setItem("ct_students",JSON.stringify(students));
+
+saveData();
+
 showStudents();
-}
+
 }
 
- async function editStudent(id){
+}
+
+async function editStudent(id){
+
 let s=students.find(x=>x.id===id);
+
 if(!s)return;
 
 let name=prompt("Enter student full name:",s.name);
 if(name===null)return;
+
 let gender=prompt("Enter gender:",s.gender);
 if(gender===null)return;
+
 let father=prompt("Enter father's name:",s.father||"");
 if(father===null)return;
+
 let mother=prompt("Enter mother's name:",s.mother||"");
 if(mother===null)return;
+
 let dob=prompt("Enter date of birth:",s.dob||"");
 if(dob===null)return;
-let grade=prompt("Enter class:",s.grade);
+
+let oldClass=String(s.grade||"");
+let match=oldClass.match(/^(\d{1,2})(.*)$/);
+
+let oldGrade=match?match[1]:"";
+let oldSection=match?match[2]:"";
+
+let grade=prompt("Enter grade (1-12):",oldGrade);
 if(grade===null)return;
-let phone=prompt("Enter phone number:",s.phone);
+
+let section=prompt("Enter section (leave empty if none):",oldSection);
+if(section===null)return;
+
+grade=grade.trim();
+section=section.trim();
+
+if(!/^(1[0-2]|[1-9])$/.test(grade)){
+alert("Please enter a valid grade from 1 to 12.");
+return;
+}
+
+let phone=prompt("Enter phone number:",s.phone||"");
 if(phone===null)return;
+
 let address=prompt("Enter home address:",s.address||"");
 if(address===null)return;
+
 let familyPhone=prompt("Enter family phone:",s.familyPhone||"");
 if(familyPhone===null)return;
+
 let previousSchool=prompt("Enter previous school:",s.previousSchool||"");
 if(previousSchool===null)return;
-let photoFile = document.getElementById("photo").files[0];
+
+let photoFile=
+document.getElementById("photoCamera").files[0] ||
+document.getElementById("photo").files[0];
 
 if(photoFile){
-    s.photo = await new Promise(resolve => {
-        let reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(photoFile);
-    });
+s.photo=await readPhoto(photoFile);
 }
+
 s.name=name.trim();
 s.gender=gender.trim();
 s.father=father.trim();
 s.mother=mother.trim();
 s.dob=dob;
-s.grade=grade.trim();
+s.grade=grade+section;
 s.phone=phone.trim();
 s.address=address.trim();
 s.familyPhone=familyPhone.trim();
 s.previousSchool=previousSchool.trim();
 
-localStorage.setItem("ct_students",JSON.stringify(students));
+saveData();
+
 showStudents();
+
+alert("Student updated successfully!");
+
 }
 
 showStudents();
- </script>
+
+</script>
+
 </body>
 </html>
