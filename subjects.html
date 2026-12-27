@@ -1,4 +1,4 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,98 +7,92 @@
 <title>CT Subject Management</title>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+font-family:Arial,sans-serif;
+background:#f1f5f9;
+margin:0;
+padding:15px;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    margin: 0;
-    padding: 15px;
+.container{
+max-width:750px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 2px 10px #0002;
 }
 
-.container {
-    max-width: 750px;
-    margin: auto;
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px #0002;
+h2{
+text-align:center;
+color:#123b70;
 }
 
-h2 {
-    text-align: center;
-    color: #123b70;
+h3{color:#123b70}
+
+label{
+display:block;
+margin-top:12px;
+font-weight:bold;
 }
 
-h3 {
-    color: #123b70;
+input,select{
+width:100%;
+padding:12px;
+margin-top:6px;
+border:1px solid #ccc;
+border-radius:6px;
+font-size:16px;
 }
 
-label {
-    display: block;
-    margin-top: 12px;
-    font-weight: bold;
+button{
+padding:11px 15px;
+border:none;
+border-radius:6px;
+color:white;
+cursor:pointer;
+margin-top:12px;
+font-size:15px;
 }
 
-input, select {
-    width: 100%;
-    padding: 12px;
-    margin-top: 6px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 16px;
+.save{
+background:#1266b2;
+width:100%;
 }
 
-button {
-    padding: 11px 15px;
-    border: none;
-    border-radius: 6px;
-    color: white;
-    cursor: pointer;
-    margin-top: 12px;
-    font-size: 15px;
+.edit{background:#e69a16}
+.delete{background:#dc2626}
+.cancel{background:#64748b}
+
+.subject-item{
+border:1px solid #ddd;
+padding:12px;
+border-radius:8px;
+margin-top:10px;
+background:#f8fafc;
 }
 
-.save {
-    background: #1266b2;
-    width: 100%;
+.subject-item button{margin-right:5px}
+
+.info{
+background:#e0f2fe;
+padding:12px;
+border-radius:7px;
+margin-top:15px;
 }
 
-.edit {
-    background: #e69a16;
+#subjectList{margin-top:15px}
+
+.class-row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
 }
 
-.delete {
-    background: #dc2626;
-}
-
-.cancel {
-    background: #64748b;
-}
-
-.subject-item {
-    border: 1px solid #ddd;
-    padding: 12px;
-    border-radius: 8px;
-    margin-top: 10px;
-    background: #f8fafc;
-}
-
-.subject-item button {
-    margin-right: 5px;
-}
-
-.info {
-    background: #e0f2fe;
-    padding: 12px;
-    border-radius: 7px;
-    margin-top: 15px;
-}
-
-#subjectList {
-    margin-top: 15px;
+@media(max-width:500px){
+.class-row{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -116,9 +110,22 @@ You can add, edit and delete subjects.
 </div>
 
 <label>Select Grade</label>
+<div class="class-row">
+
 <select id="subjectClass">
-<option value="">Select Class</option>
+<option value="">Select Grade</option>
 </select>
+
+<div>
+<input type="text" id="subjectSection"
+placeholder="Section (A, B, C...)">
+</div>
+
+</div>
+
+<p style="font-size:12px;color:#64748b">
+Section is optional. Leave it empty if the grade has no section.
+</p>
 
 <label>Subject Name</label>
 <input type="text" id="subjectName"
@@ -152,197 +159,313 @@ Cancel Edit
 <script>
 
 let subjects = JSON.parse(
-    localStorage.getItem("ct_subjects") || "[]"
+localStorage.getItem("ct_subjects") || "[]"
 );
 
 let editId = null;
 
- 
-// CREATE GRADE AND CLASS OPTIONS
-function loadGrades() {
 
-    let gradeSelect = document.getElementById("subjectClass");
-    let filterSelect = document.getElementById("filterClass");
+// LOAD GRADES
+function loadGrades(){
 
-    let sections = ["A", "B", "C", "D", "E", "F"];
+let gradeSelect=document.getElementById("subjectClass");
 
-    for (let i = 1; i <= 12; i++) {
+for(let i=1;i<=12;i++){
 
-        sections.forEach(section => {
+let option=document.createElement("option");
 
-            let className = i + section;
+option.value=String(i);
+option.textContent="Grade "+i;
 
-            let option = document.createElement("option");
-            option.value = className;
-            option.textContent = className;
-            gradeSelect.appendChild(option);
+gradeSelect.appendChild(option);
 
-            let filterOption = document.createElement("option");
-            filterOption.value = className;
-            filterOption.textContent = className;
-            filterSelect.appendChild(filterOption);
+}
 
-        });
-    }
+loadFilterClasses();
+
+}
+
+
+// LOAD FILTER CLASSES
+function loadFilterClasses(){
+
+let filter=document.getElementById("filterClass");
+
+let current=filter.value;
+
+filter.innerHTML='<option value="">All Classes</option>';
+
+let classes=new Set();
+
+// Grade-only options
+for(let i=1;i<=12;i++){
+classes.add(String(i));
+}
+
+// Standard sections A-F
+for(let i=1;i<=12;i++){
+["A","B","C","D","E","F"].forEach(section=>{
+classes.add(i+section);
+});
+}
+
+// Include existing classes, including custom sections
+subjects.forEach(s=>{
+if(s.grade){
+classes.add(String(s.grade).trim());
+}
+});
+
+[...classes].sort((a,b)=>{
+
+let na=parseInt(a.match(/^\d+/)?.[0]||0);
+let nb=parseInt(b.match(/^\d+/)?.[0]||0);
+
+if(na!==nb)return na-nb;
+
+return a.localeCompare(b);
+
+}).forEach(className=>{
+
+let option=document.createElement("option");
+
+option.value=className;
+option.textContent=className;
+
+filter.appendChild(option);
+
+});
+
+if([...filter.options].some(o=>o.value===current)){
+filter.value=current;
+}
+
 }
 
 
 // SAVE SUBJECT
-function saveSubject() {
+function saveSubject(){
 
-    let grade = document.getElementById("subjectClass").value;
-    let name = document.getElementById("subjectName").value.trim();
-    let code = document.getElementById("subjectCode").value.trim();
+let grade=document.getElementById("subjectClass").value;
 
-    if (!grade || !name || !code) {
-        alert("Please fill in all fields.");
-        return;
-    }
+let section=document.getElementById("subjectSection")
+.value.trim().toUpperCase();
 
-    let duplicate = subjects.some(s =>
-        s.grade === grade &&
-        s.name.toLowerCase() === name.toLowerCase() &&
-        s.id !== editId
-    );
+let name=document.getElementById("subjectName")
+.value.trim();
 
-    if (duplicate) {
-        alert("This subject already exists in this class.");
-        return;
-    }
+let code=document.getElementById("subjectCode")
+.value.trim();
 
-    if (editId !== null) {
+if(!grade || !name || !code){
 
-        let index = subjects.findIndex(s => s.id === editId);
+alert("Please fill in all required fields.");
+return;
 
-        if (index !== -1) {
-            subjects[index].grade = grade;
-            subjects[index].name = name;
-            subjects[index].code = code;
-        }
-
-        alert("Subject updated successfully!");
-
-    } else {
-
-        subjects.push({
-            id: Date.now(),
-            grade: grade,
-            name: name,
-            code: code
-        });
-
-        alert("Subject saved successfully!");
-    }
-
-    localStorage.setItem("ct_subjects", JSON.stringify(subjects));
-
-    clearForm();
-    showSubjects();
 }
+
+// Grade + optional section
+let className=grade+section;
+
+let duplicate=subjects.some(s=>
+String(s.grade).toUpperCase()===className &&
+s.name.toLowerCase()===name.toLowerCase() &&
+s.id!==editId
+);
+
+if(duplicate){
+
+alert("This subject already exists in this class.");
+return;
+
+}
+
+if(editId!==null){
+
+let index=subjects.findIndex(s=>s.id===editId);
+
+if(index!==-1){
+
+subjects[index].grade=className;
+subjects[index].name=name;
+subjects[index].code=code;
+
+}
+
+alert("Subject updated successfully!");
+
+}else{
+
+subjects.push({
+
+id:Date.now(),
+grade:className,
+name:name,
+code:code
+
+});
+
+alert("Subject saved successfully!");
+
+}
+
+localStorage.setItem(
+"ct_subjects",
+JSON.stringify(subjects)
+);
+
+clearForm();
+loadFilterClasses();
+showSubjects();
+
+}
+
 
 // DISPLAY SUBJECTS
-function showSubjects() {
+function showSubjects(){
 
-    let list = document.getElementById("subjectList");
-    let filter = document.getElementById("filterClass").value;
+let list=document.getElementById("subjectList");
 
-    list.innerHTML = "";
+let filter=document.getElementById("filterClass").value;
 
-    let filtered = subjects.filter(s =>
-        !filter || s.grade === filter
-    );
+list.innerHTML="";
 
-    if (filtered.length === 0) {
-        list.innerHTML = "<p>No subjects registered yet.</p>";
-        return;
-    }
+let filtered=subjects.filter(s=>
+!filter || String(s.grade)===filter
+);
 
-    filtered.forEach(s => {
+if(filtered.length===0){
 
-        let div = document.createElement("div");
-        div.className = "subject-item";
+list.innerHTML="<p>No subjects registered yet.</p>";
+return;
 
-        let title = document.createElement("strong");
-        title.textContent = s.name;
-
-        let details = document.createElement("p");
-        details.textContent = s.grade + " | Code: " + (s.code || "");
-
-        let editBtn = document.createElement("button");
-        editBtn.className = "edit";
-        editBtn.textContent = "Edit";
-        editBtn.onclick = function() {
-            editSubject(s.id);
-        };
-
-        let deleteBtn = document.createElement("button");
-        deleteBtn.className = "delete";
-        deleteBtn.textContent = "Delete";
-        deleteBtn.onclick = function() {
-            deleteSubject(s.id);
-        };
-
-        div.appendChild(title);
-        div.appendChild(details);
-        div.appendChild(editBtn);
-        div.appendChild(deleteBtn);
-
-        list.appendChild(div);
-    });
 }
+
+filtered.forEach(s=>{
+
+let div=document.createElement("div");
+
+div.className="subject-item";
+
+let title=document.createElement("strong");
+title.textContent=s.name;
+
+let details=document.createElement("p");
+
+details.textContent=
+s.grade+" | Code: "+(s.code||"");
+
+let editBtn=document.createElement("button");
+
+editBtn.className="edit";
+editBtn.textContent="Edit";
+
+editBtn.onclick=function(){
+editSubject(s.id);
+};
+
+let deleteBtn=document.createElement("button");
+
+deleteBtn.className="delete";
+deleteBtn.textContent="Delete";
+
+deleteBtn.onclick=function(){
+deleteSubject(s.id);
+};
+
+div.appendChild(title);
+div.appendChild(details);
+div.appendChild(editBtn);
+div.appendChild(deleteBtn);
+
+list.appendChild(div);
+
+});
+
+}
+
 
 // EDIT SUBJECT
-function editSubject(id) {
+function editSubject(id){
 
-    let s = subjects.find(item => item.id === id);
+let s=subjects.find(item=>item.id===id);
 
-    if (!s) return;
+if(!s)return;
 
-    document.getElementById("subjectClass").value = s.grade;
-    document.getElementById("subjectName").value = s.name;
-    document.getElementById("subjectCode").value = s.code || "";
+let match=String(s.grade).match(/^(\d+)(.*)$/);
 
-    editId = id;
+if(match){
 
-    document.getElementById("saveButton").textContent = "Update Subject";
-    document.getElementById("cancelButton").style.display = "inline-block";
+document.getElementById("subjectClass").value=match[1];
 
-    window.scrollTo(0, 0);
+document.getElementById("subjectSection").value=
+match[2]||"";
+
 }
+
+document.getElementById("subjectName").value=s.name;
+
+document.getElementById("subjectCode").value=s.code||"";
+
+editId=id;
+
+document.getElementById("saveButton").textContent=
+"Update Subject";
+
+document.getElementById("cancelButton").style.display=
+"inline-block";
+
+window.scrollTo(0,0);
+
+}
+
 
 // DELETE SUBJECT
-function deleteSubject(id) {
+function deleteSubject(id){
 
-    if (!confirm("Are you sure you want to delete this subject?")) {
-        return;
-    }
-
-    subjects = subjects.filter(s => s.id !== id);
-
-    localStorage.setItem("ct_subjects", JSON.stringify(subjects));
-
-    showSubjects();
-
-    alert("Subject deleted successfully!");
+if(!confirm("Are you sure you want to delete this subject?")){
+return;
 }
+
+subjects=subjects.filter(s=>s.id!==id);
+
+localStorage.setItem(
+"ct_subjects",
+JSON.stringify(subjects)
+);
+
+loadFilterClasses();
+showSubjects();
+
+alert("Subject deleted successfully!");
+
+}
+
 
 // CLEAR FORM
-function clearForm() {
+function clearForm(){
 
-    document.getElementById("subjectClass").value = "";
-    document.getElementById("subjectName").value = "";
-    document.getElementById("subjectCode").value = "";
+document.getElementById("subjectClass").value="";
+document.getElementById("subjectSection").value="";
+document.getElementById("subjectName").value="";
+document.getElementById("subjectCode").value="";
 
-    editId = null;
+editId=null;
 
-    document.getElementById("saveButton").textContent = "Save Subject";
-    document.getElementById("cancelButton").style.display = "none";
+document.getElementById("saveButton").textContent=
+"Save Subject";
+
+document.getElementById("cancelButton").style.display=
+"none";
+
 }
+
 
 // CANCEL EDIT
-function cancelEdit() {
-    clearForm();
+function cancelEdit(){
+clearForm();
 }
+
 
 // START
 loadGrades();
