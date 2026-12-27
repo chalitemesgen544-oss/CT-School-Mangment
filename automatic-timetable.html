@@ -123,20 +123,21 @@ function teacherKey(t){
 return String(t.id||t.code||t.name||"");
 }
 
-// LOAD DATA
+ 
+ // LOAD DATA
 function loadData(){
+
 teachers=readArray("ct_teachers");
 credits=readArray("ct_credit_hours");
 subjects=readArray("ct_subjects");
 
-let classes=[...new Set([
-...credits.map(c=>String(c.grade||"")),
-...teachers.flatMap(t=>
-(t.assignments||[]).map(a=>String(a.className||""))
-)
-])].filter(Boolean).sort((a,b)=>
-a.localeCompare(b,undefined,{numeric:true})
-);
+let classes=[];
+
+for(let i=1;i<=12;i++){
+for(let code=65;code<=90;code++){
+classes.push(i+String.fromCharCode(code));
+}
+}
 
 let select=document.getElementById("classFilter");
 let previous=select.value;
@@ -150,10 +151,13 @@ option.textContent=c;
 select.appendChild(option);
 });
 
-if(classes.includes(previous))select.value=previous;
+if(classes.includes(previous)){
+select.value=previous;
+}
 
 showStatus();
 }
+
 
 // STATUS
 function showStatus(){
@@ -291,9 +295,19 @@ for(let period of PERIODS){
 let classSlot=task.grade+"|"+day+"|"+period;
 let teacherSlot=key+"|"+day+"|"+period;
 
-if(!usedClass.has(classSlot)&&!usedTeacher.has(teacherSlot)){
+ let consecutiveSubject=schedule.some(item=>
+item.grade===task.grade &&
+item.day===day &&
+String(item.subject).toLowerCase()===String(task.subject).toLowerCase() &&
+Math.abs(Number(item.period)-period)===1
+);
+
+if(
+!usedClass.has(classSlot)&&
+!usedTeacher.has(teacherSlot)&&
+!consecutiveSubject
+){
 options.push({teacher,day,period});
-}
 }
 }
 }
