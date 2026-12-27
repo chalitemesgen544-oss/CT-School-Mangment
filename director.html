@@ -200,7 +200,41 @@ footer{text-align:center;color:#7c8798;padding:25px;font-size:12px}
 <div class="small">Waliigala baasii galmaa'e</div>
 </div>
 </div>
+<h2 class="section-title">Hordoffii Mana Kuusaa</h2>
 
+<div class="grid">
+
+<div class="card">
+<h3>Meeshaalee Waliigalaa</h3>
+<div class="number" id="storeItemsTotal">0</div>
+<div class="small">Registered Items</div>
+</div>
+
+<div class="card">
+<h3>Meeshaalee Kuusaa Seenan</h3>
+<div class="number" id="storeInTotal">0</div>
+<div class="small">Total Stock In</div>
+</div>
+
+<div class="card">
+<h3>Meeshaalee Kuusaa Ba'an</h3>
+<div class="number" id="storeOutTotal">0</div>
+<div class="small">Total Stock Out</div>
+</div>
+
+<div class="card">
+<h3>Meeshaalee Hafan</h3>
+<div class="number" id="storeBalanceTotal">0</div>
+<div class="small">Available Warehouse Balance</div>
+</div>
+
+<div class="card">
+<h3>Gaaffii Eeyyama Eeggatan</h3>
+<div class="number" id="storePendingTotal">0</div>
+<div class="small">Pending Approvals</div>
+</div>
+
+</div>
 <div class="panel">
 <h3>Haala Kutaa Hojii</h3>
 <div class="status-row">
@@ -378,11 +412,36 @@ books.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
  setText("attendanceStatus",
  todayRows.length ? "Galmeen har'aa jira" : "Galmeen har'aa hin argamne");
 
- // Mana kuusaa
- let store=discoverData("store");
- let storeItems=getArray(store);
- setText("storeTotal",storeItems.length);
- setText("storeStatus",storeItems.length ? "Galmeen jira" : "Odeeffannoo hin argamne");
+// CT STORE MANAGEMENT MONITORING
+
+let store=readStore("ct_store_management_v1") || {};
+
+let storeItems=Array.isArray(store.items) ? store.items : [];
+let transactions=Array.isArray(store.transactions) ? store.transactions : [];
+let requests=Array.isArray(store.requests) ? store.requests : [];
+
+let totalIn=transactions
+.filter(x=>x.type==="IN")
+.reduce((sum,x)=>sum+Number(x.quantity||0),0);
+
+let totalOut=transactions
+.filter(x=>x.type==="OUT")
+.reduce((sum,x)=>sum+Number(x.quantity||0),0);
+
+let warehouseBalance=totalIn-totalOut;
+
+let pendingRequests=requests
+.filter(x=>x.status==="PENDING").length;
+
+setText("storeTotal",storeItems.length);
+setText("storeItemsTotal",storeItems.length);
+setText("storeInTotal",totalIn);
+setText("storeOutTotal",totalOut);
+setText("storeBalanceTotal",warehouseBalance);
+setText("storePendingTotal",pendingRequests);
+
+setText("storeStatus",
+storeItems.length ? "Galmeen jira" : "Odeeffannoo hin argamne");  
 
  // Faayinaansii
  let finance=readStore("ct_finance_data") || {};
