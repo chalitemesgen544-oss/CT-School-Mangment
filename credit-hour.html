@@ -172,20 +172,19 @@ let subjects=JSON.parse(
 localStorage.getItem("ct_subjects")||"[]"
 );
 
-// LOAD CLASSES
+ 
 function loadClasses(){
 
 let select=document.getElementById("grade");
 
+select.innerHTML='<option value="">Select Class</option>';
+
 for(let i=1;i<=12;i++){
 
-let sections=i<=4?
-["A","B","C","D","E","F"]:
-["A","B","C","D"];
+for(let code=65;code<=90;code++){
 
-sections.forEach(s=>{
-
-let cls=i+s;
+let letter=String.fromCharCode(code);
+let cls=i+letter;
 
 let option=document.createElement("option");
 option.value=cls;
@@ -193,11 +192,12 @@ option.textContent=cls;
 
 select.appendChild(option);
 
-});
-
 }
 
 }
+
+}
+
 
 // LOAD SUBJECTS
 function loadSubjects(){
