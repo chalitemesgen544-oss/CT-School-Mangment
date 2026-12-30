@@ -264,10 +264,12 @@ excessive.map(x=>x[0]+": "+x[1]).join("\n"));
 return;
 }
 
+ 
 // SCHEDULING
 let result=null;
 
-for(let attempt=0;attempt<1500;attempt++){
+for(let attempt=0;attempt<2000;attempt++){
+
 let schedule=[];
 let usedClass=new Set();
 let usedTeacher=new Set();
@@ -284,30 +286,40 @@ let j=Math.floor(Math.random()*(i+1));
 let failed=false;
 
 for(let task of shuffled){
+
 let options=[];
 
 for(let teacher of task.teachers){
+
 let key=teacherKey(teacher);
 if(!key)continue;
 
 for(let day of DAYS){
 for(let period of PERIODS){
+
 let classSlot=task.grade+"|"+day+"|"+period;
 let teacherSlot=key+"|"+day+"|"+period;
 
- let consecutiveSubject=schedule.some(item=>
+let consecutiveSubject=schedule.some(item=>
 item.grade===task.grade &&
 item.day===day &&
-String(item.subject).toLowerCase()===String(task.subject).toLowerCase() &&
+String(item.subject).toLowerCase()===
+String(task.subject).toLowerCase() &&
 Math.abs(Number(item.period)-period)===1
 );
 
 if(
-!usedClass.has(classSlot)&&
-!usedTeacher.has(teacherSlot)&&
+!usedClass.has(classSlot) &&
+!usedTeacher.has(teacherSlot) &&
 !consecutiveSubject
 ){
-options.push({teacher,day,period});
+options.push({
+teacher:teacher,
+day:day,
+period:period
+});
+}
+
 }
 }
 }
@@ -317,7 +329,10 @@ failed=true;
 break;
 }
 
-let choice=options[Math.floor(Math.random()*options.length)];
+let choice=options[
+Math.floor(Math.random()*options.length)
+];
+
 let key=teacherKey(choice.teacher);
 
 schedule.push({
@@ -330,20 +345,28 @@ day:choice.day,
 period:choice.period
 });
 
-usedClass.add(task.grade+"|"+choice.day+"|"+choice.period);
-usedTeacher.add(key+"|"+choice.day+"|"+choice.period);
+usedClass.add(
+task.grade+"|"+choice.day+"|"+choice.period
+);
+
+usedTeacher.add(
+key+"|"+choice.day+"|"+choice.period
+);
+
 }
 
-if(!failed&&schedule.length===tasks.length){
+if(!failed && schedule.length===tasks.length){
 result=schedule;
 break;
 }
+
 }
 
 if(!result){
 alert("Complete timetable could not be generated.\n\nCheck teacher assignments and Credit Hours. There may be insufficient available periods.");
 return;
 }
+
 
 // SAVE TIMETABLE
 try{
