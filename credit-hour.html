@@ -209,7 +209,36 @@ select.value=previous;
 
 }
 
-}
+// LOAD SUBJECTS
+function loadSubjects(){
+
+let grade=document.getElementById("grade").value;
+
+let select=document.getElementById("subject");
+
+select.innerHTML=
+'<option value="">Select Subject</option>';
+
+subjects=JSON.parse(
+localStorage.getItem("ct_subjects")||"[]"
+);
+
+let filtered=subjects.filter(s=>
+String(s.grade||s.className||"").trim()===grade
+);
+
+filtered.forEach(s=>{
+
+let option=document.createElement("option");
+
+option.value=s.name;
+option.textContent=s.name;
+
+select.appendChild(option);
+
+});
+
+} 
 
 
 // LOAD SUBJECTS
